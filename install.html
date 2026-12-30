@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="方糖小灵通" />
+  <meta name="theme-color" content="#13161a" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>方糖小灵通 · 安装到 iOS 桌面</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #13161a;
+      color: #edf1f5;
+      font-family: 'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .wx-tip {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(240, 130, 38, 0.16);
+      border: 1px solid #f08226;
+      color: #ffd8b0;
+      border-radius: 12px;
+      padding: 0.75rem 0.875rem;
+      margin-bottom: 0.875rem;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+    .wx-tip.is-visible { display: block; }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      background: #1a1e24;
+      border: 1px solid #2c333d;
+      border-radius: 20px;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+    }
+    .app-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+    }
+    .sub {
+      margin: 0 0 1.25rem;
+      color: #9aa5b4;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      background: #24b6c4;
+      color: #06181b;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.875rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+    }
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      background: #22272f;
+      border: 1px solid #3b4452;
+      color: #edf1f5;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+    }
+    .guide-box {
+      margin-top: 1.125rem;
+      padding: 0.875rem;
+      background: #15191e;
+      border: 1px solid #2c333d;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.8125rem;
+      color: #dce4ee;
+      line-height: 1.65;
+    }
+    .guide-box strong { color: #24b6c4; }
+  </style>
+</head>
+<body>
+  <div class="wx-tip" id="wx-tip">
+    检测到当前在微信 / 企微内打开：若需安装图标到 iOS 桌面，请点右上角 <strong>···</strong> 选择 <strong>「在默认浏览器 (Safari) 中打开」</strong>；你也可以直接点下方按钮立即试玩。
+  </div>
+
+  <main class="card">
+    <img class="app-icon" src="./icons/icon-192.png" alt="方糖小灵通桌面图标" />
+    <h1>方糖小灵通 · 永续生态掌机</h1>
+    <p class="sub">跨网络云端版 · 支持 5G / 任意 Wi-Fi 安装至 iOS 桌面并离线游玩</p>
+
+    <a class="btn-primary" href="./index.html">进入掌机开始游玩</a>
+
+    <div class="guide-box">
+      <div><strong>安装到 iPhone / iPad 桌面（最稳妥原生方式）：</strong></div>
+      <div>1. 在 <strong>Safari</strong> 中点击屏幕底部的 <strong>分享图标 [↑]</strong>（iPad 在右上角）。</div>
+      <div>2. 向下滑点击 <strong>「添加到主屏幕」</strong> → 点右上角 <strong>「添加」</strong>。</div>
+      <div>3. 桌面即生成无浏览器边框的「方糖小灵通」独立 App，断网飞行模式亦可游玩！</div>
+    </div>
+
+    <div style="margin-top: 0.875rem;">
+      <a class="btn-secondary" id="mc-dl-btn" href="./ios.mobileconfig">备选：下载 iOS 桌面描述文件 (.mobileconfig)</a>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      if (window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+        window.location.replace('./index.html');
+        return;
+      }
+      const ua = navigator.userAgent || '';
+      if (/MicroMessenger|wxwork|Lark|Feishu|DingTalk/i.test(ua)) {
+        document.getElementById('wx-tip').classList.add('is-visible');
+      }
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

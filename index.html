@@ -1,0 +1,4222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="方糖小灵通" />
+  <meta name="theme-color" content="#13161a" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="./icons/splash-1170x2532.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <title>方糖小灵通 · 永续生态养成工作台</title>
+  <style>
+    :root {
+      --bg-workbench: #13161a;
+      --bg-panel: #1a1e24;
+      --bg-elevated: #22272f;
+      --bg-input: #15191e;
+      --border-hairline: #2c333d;
+      --border-strong: #3b4452;
+
+      --text-primary: #edf1f5;
+      --text-muted: #9aa5b4;
+      --text-subtle: #737f8f;
+
+      /* Exact hardware accents calibrated to the Sugar Cube PHS reference device */
+      --phs-cyan: #24b6c4;
+      --phs-cyan-pressed: #18919d;
+      --phs-cyan-soft: rgba(36, 182, 196, 0.14);
+      --phs-vermilion: #e5533d;
+      --phs-vermilion-pressed: #bf3d29;
+      --phs-vermilion-soft: rgba(229, 83, 61, 0.15);
+      --phs-orange: #f08226;
+      --phs-orange-pressed: #c96816;
+
+      --status-eco: #39c878;
+      --status-eco-soft: rgba(57, 200, 120, 0.15);
+      --status-warn: #efb034;
+
+      /* Chassis finish tokens (default: Satin Anodized Silver matching photo) */
+      --shell-top: #e2e7ec;
+      --shell-mid: #c8cfd7;
+      --shell-bot: #aeb6c0;
+      --shell-rim: #f7f9fb;
+      --shell-shadow: #88919c;
+      --shell-well: #abb3bd;
+
+      --font-sans: 'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+      --text-heading: 1.0625rem;
+      --text-body: 0.875rem;
+      --text-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-shell="ice-cyan"] {
+      --shell-top: #cbe9ec;
+      --shell-mid: #9fd3d9;
+      --shell-bot: #7bbac2;
+      --shell-rim: #eaf9fb;
+      --shell-shadow: #57939b;
+      --shell-well: #86c2c9;
+    }
+
+    [data-shell="titanium"] {
+      --shell-top: #dcd7ce;
+      --shell-mid: #c2bcb1;
+      --shell-bot: #a69f94;
+      --shell-rim: #f2efe9;
+      --shell-shadow: #7d776d;
+      --shell-well: #aba498;
+    }
+
+    [data-shell="obsidian"] {
+      --shell-top: #434a54;
+      --shell-mid: #313740;
+      --shell-bot: #242930;
+      --shell-rim: #5d6673;
+      --shell-shadow: #16191e;
+      --shell-well: #272c34;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      background-color: var(--bg-workbench);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    button, select, canvas {
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+
+    .tabular,
+    table td,
+    table th,
+    input[type="range"] + span,
+    .stat-num,
+    .kpi-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Operational Masthead (iOS Safe-Area Notch / Dynamic Island ready) */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 52px;
+      padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+      background-color: rgba(26, 30, 36, 0.94);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 0.875rem;
+      min-width: 0;
+    }
+
+    .brand-cluster h1 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .save-status {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      padding: 0.25rem 0.625rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.is-active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-select,
+    .ctrl-btn {
+      appearance: none;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      padding: 0.3125rem 0.625rem;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .ctrl-select {
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ctrl-btn:hover,
+      .ctrl-select:hover {
+        border-color: var(--border-strong);
+        background: var(--bg-elevated);
+      }
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--phs-cyan);
+      outline-offset: 2px;
+    }
+
+    /* Main Workbench Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(380px, 1fr) 360px;
+      min-height: calc(100dvh - 53px);
+      align-items: stretch;
+    }
+
+    .panel-left {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-hairline);
+      padding: 1rem 1.125rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.125rem;
+      min-width: 0;
+    }
+
+    .stage-center {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      /* Subtle woven fabric mat texture echoing the reference photo */
+      background-color: #16191e;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 0);
+      background-size: 12px 12px;
+      background-position: 0 0, 6px 6px;
+      min-width: 0;
+    }
+
+    .panel-right {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Section typography without eyebrows or nested card cages */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .section-block + .section-block {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Creature Header & Editable Name */
+    .pet-identity {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.625rem 0.75rem;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+    }
+
+    .pet-name-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pet-name-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      padding: 1px 4px;
+      margin-left: -4px;
+      width: 150px;
+    }
+
+    .pet-name-input:hover,
+    .pet-name-input:focus {
+      border-color: var(--border-strong);
+      background: var(--bg-input);
+    }
+
+    .pet-species-line {
+      font-size: var(--text-sm);
+      color: var(--phs-cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .harmony-readout {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .harmony-readout .kpi-value {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--status-eco);
+    }
+
+    .harmony-readout span {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Vital Progress Bars */
+    .vitals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .vital-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 44px;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: var(--text-sm);
+    }
+
+    .vital-label {
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .meter-track {
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--phs-cyan);
+      transform-origin: left center;
+      transition: width 220ms var(--ease-out), background-color 220ms var(--ease-out);
+    }
+
+    .meter-fill.is-eco { background: var(--status-eco); }
+    .meter-fill.is-warn { background: var(--status-warn); }
+    .meter-fill.is-low { background: var(--phs-vermilion); }
+
+    .vital-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    /* Closed-Loop Resource Flow Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.375rem 0.25rem;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .data-table td.num,
+    .data-table th.num {
+      text-align: right;
+    }
+
+    .rate-pos {
+      color: var(--status-eco);
+    }
+
+    .rate-neutral {
+      color: var(--text-muted);
+    }
+
+    /* Species Compendium Grid */
+    .compendium-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .species-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.25rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .species-slot.is-unlocked {
+      border-color: rgba(36, 182, 196, 0.45);
+      background: rgba(36, 182, 196, 0.07);
+    }
+
+    .species-slot canvas {
+      width: 36px;
+      height: 36px;
+      image-rendering: pixelated;
+    }
+
+    .species-name {
+      font-size: var(--text-sm);
+      line-height: 1.25;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .species-slot:not(.is-unlocked) .species-name {
+      color: var(--text-subtle);
+    }
+
+    /* =====================================================================
+       SUGAR CUBE PHS (方糖小灵通) 1:1 PHYSICAL HARDWARE REPLICA
+       ===================================================================== */
+    .phs-hardware-wrap {
+      position: relative;
+      padding-top: 38px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Curved Top Shoulder Triggers (L & R) visible along top-left & top-right corners */
+    .phs-shoulder {
+      position: absolute;
+      top: 34px;
+      width: 58px;
+      height: 22px;
+      background: linear-gradient(180deg, #ff9d47 0%, var(--phs-orange) 65%, var(--phs-orange-pressed) 100%);
+      border: none;
+      cursor: pointer;
+      z-index: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 120ms var(--ease-out);
+    }
+
+    .phs-shoulder-l {
+      left: 20px;
+      border-radius: 22px 10px 0 6px;
+      transform: rotate(-10deg);
+    }
+
+    .phs-shoulder-r {
+      right: 20px;
+      border-radius: 10px 22px 6px 0;
+      transform: rotate(10deg);
+    }
+
+    .phs-shoulder-l:active {
+      transform: rotate(-10deg) translateY(3px);
+    }
+
+    .phs-shoulder-r:active {
+      transform: rotate(10deg) translateY(3px);
+    }
+
+    /* Tiny Orange Pin Button just left of Antenna */
+    .phs-top-pin {
+      position: absolute;
+      top: 31px;
+      right: 90px;
+      width: 14px;
+      height: 11px;
+      border-radius: 4px 4px 0 0;
+      border: none;
+      background: linear-gradient(90deg, #ffa04d 0%, var(--phs-orange) 65%, #c76210 100%);
+      cursor: pointer;
+      z-index: 1;
+      transition: transform 120ms var(--ease-out);
+    }
+
+    .phs-top-pin:active {
+      transform: translateY(3px);
+    }
+
+    /* Stubby Cylindrical Silver Faux-Antenna on top-right edge with base groove */
+    .phs-antenna {
+      position: absolute;
+      top: 2px;
+      right: 42px;
+      width: 34px;
+      height: 44px;
+      border-radius: 14px 14px 4px 4px;
+      background: linear-gradient(
+        90deg,
+        var(--shell-bot) 0%,
+        var(--shell-mid) 28%,
+        var(--shell-rim) 68%,
+        var(--shell-shadow) 100%
+      );
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        -3px 4px 10px rgba(0, 0, 0, 0.38);
+      z-index: 1;
+    }
+
+    /* Subtle horizontal machined groove near the base of the antenna */
+    .phs-antenna::after {
+      content: "";
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      bottom: 11px;
+      height: 2px;
+      background: rgba(55, 62, 72, 0.42);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+
+    .phs-antenna-pulse {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      border-radius: 50%;
+      background: var(--phs-cyan);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .phs-antenna-pulse.is-ringing {
+      animation: phsPulse 1.1s var(--ease-out) 3;
+    }
+
+    @keyframes phsPulse {
+      0% { transform: scale(0.7); opacity: 0.95; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    /* Main Chunky Rounded Rectangular Satin Silver Chassis */
+    .phs-chassis {
+      position: relative;
+      z-index: 2;
+      width: 344px;
+      padding: 22px 22px 24px;
+      border-radius: 46px;
+      background: linear-gradient(
+        215deg,
+        var(--shell-top) 0%,
+        var(--shell-mid) 46%,
+        var(--shell-bot) 100%
+      );
+      box-shadow:
+        inset 2px 3px 5px var(--shell-rim),
+        inset -3px -5px 9px var(--shell-shadow),
+        -14px 24px 38px rgba(0, 0, 0, 0.58),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Upper Flush Rounded-Square Black Acrylic Screen Bezel */
+    .phs-bezel {
+      position: relative;
+      width: 100%;
+      padding: 14px;
+      border-radius: 26px;
+      background: linear-gradient(195deg, #1a1e23 0%, #0b0d10 52%, #07080a 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.14),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.9),
+        0 2px 3px rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+    }
+
+    /* Subtle curved glass reflection from upper-right light */
+    .phs-bezel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(
+        215deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(255, 255, 255, 0.03) 26%,
+        transparent 45%
+      );
+      pointer-events: none;
+    }
+
+    .phs-lcd-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 4;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d1214;
+    }
+
+    #phs-screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+
+    .lcd-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+      background-size: 3px 3px;
+      opacity: 0.55;
+    }
+
+    .lcd-scanlines.is-hidden {
+      display: none;
+    }
+
+    /* Four Tiny Evenly Spaced Circular Black Speaker/Mic Cutouts below screen */
+    .phs-mic-holes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      margin: 11px 0 6px;
+    }
+
+    .phs-mic-holes span {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #171a1f;
+      box-shadow:
+        inset 0 1px 1.5px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Upper Media Row: Left Triangle Play (▶) & Right Square Stop (■) */
+    .phs-media-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 4px;
+      margin-bottom: 10px;
+    }
+
+    .phs-play-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      cursor: pointer;
+      filter: drop-shadow(-1px 3px 3px rgba(0, 0, 0, 0.34));
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .phs-play-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .phs-play-btn:active,
+    .phs-play-btn.is-pressed {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    .phs-stop-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: linear-gradient(205deg, #f36c57 0%, var(--phs-vermilion) 58%, var(--phs-vermilion-pressed) 100%);
+      box-shadow:
+        inset 1px 1.5px 2px rgba(255, 255, 255, 0.38),
+        -2px 3px 5px rgba(0, 0, 0, 0.34),
+        0 0 0 1.5px rgba(60, 68, 78, 0.22);
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .phs-stop-btn:active,
+    .phs-stop-btn.is-pressed {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    /* Lower Control Cluster: Left Cyan D-Pad | Center Stacked Orange Pills | Right Diagonal Y/X & B/A */
+    .phs-lower-cluster {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 112px 1fr 116px;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Recessed Circular Cyan Disc D-Pad */
+    .dpad-well {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      padding: 6px;
+      background: var(--shell-well);
+      box-shadow:
+        inset -2px 3px 6px rgba(0, 0, 0, 0.32),
+        1px 1px 1px rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-disc {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 62% 34%, #44cedb 0%, var(--phs-cyan) 56%, #1896a3 100%);
+      box-shadow:
+        inset 1px 2px 3px rgba(255, 255, 255, 0.4),
+        inset -2px -3px 5px rgba(0, 60, 68, 0.35),
+        -2px 4px 7px rgba(0, 0, 0, 0.35);
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .dpad-disc[data-tilt="up"] { transform: perspective(220px) rotateX(11deg); }
+    .dpad-disc[data-tilt="down"] { transform: perspective(220px) rotateX(-11deg); }
+    .dpad-disc[data-tilt="left"] { transform: perspective(220px) rotateY(-11deg); }
+    .dpad-disc[data-tilt="right"] { transform: perspective(220px) rotateY(11deg); }
+
+    .dpad-hit {
+      position: absolute;
+      appearance: none;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: rgba(12, 82, 90, 0.72);
+    }
+
+    .dpad-hit::after {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.42));
+    }
+
+    .dpad-up {
+      top: 2px;
+      left: 28px;
+      width: 40px;
+      height: 32px;
+    }
+    .dpad-up::after {
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 9px solid rgba(17, 108, 118, 0.78);
+    }
+
+    .dpad-down {
+      bottom: 2px;
+      left: 28px;
+      width: 40px;
+      height: 32px;
+    }
+    .dpad-down::after {
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 9px solid rgba(17, 108, 118, 0.78);
+    }
+
+    .dpad-left {
+      left: 2px;
+      top: 28px;
+      width: 32px;
+      height: 40px;
+    }
+    .dpad-left::after {
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 9px solid rgba(17, 108, 118, 0.78);
+    }
+
+    .dpad-right {
+      right: 2px;
+      top: 28px;
+      width: 32px;
+      height: 40px;
+    }
+    .dpad-right::after {
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 9px solid rgba(17, 108, 118, 0.78);
+    }
+
+    /* Center Stacked Orange Horizontal Pill Buttons */
+    .center-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .pill-orange-btn {
+      appearance: none;
+      width: 34px;
+      height: 12px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(195deg, #ffa454 0%, var(--phs-orange) 58%, var(--phs-orange-pressed) 100%);
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.45),
+        -1px 2.5px 4px rgba(0, 0, 0, 0.36);
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .pill-orange-btn:active,
+    .pill-orange-btn.is-pressed {
+      transform: translateY(1.5px) scale(0.95);
+    }
+
+    /* Right Four Action Buttons in Two Parallel Diagonal Rows (Y, X upper red-orange; B, A lower cyan) */
+    .abxy-cluster {
+      position: relative;
+      width: 116px;
+      height: 108px;
+    }
+
+    .action-round-btn {
+      position: absolute;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: transform 110ms var(--ease-out);
+    }
+
+    .action-round-btn.is-vermilion {
+      background: radial-gradient(circle at 65% 32%, #f57764 0%, var(--phs-vermilion) 58%, var(--phs-vermilion-pressed) 100%);
+      color: rgba(88, 18, 9, 0.78);
+      text-shadow: 0 1px 0 rgba(255, 195, 184, 0.4);
+      box-shadow:
+        inset 1px 1.5px 2px rgba(255, 255, 255, 0.38),
+        -2px 3.5px 5px rgba(0, 0, 0, 0.36);
+    }
+
+    .action-round-btn.is-cyan {
+      background: radial-gradient(circle at 65% 32%, #59d5e1 0%, var(--phs-cyan) 58%, var(--phs-cyan-pressed) 100%);
+      color: rgba(10, 74, 82, 0.78);
+      text-shadow: 0 1px 0 rgba(200, 248, 252, 0.45);
+      box-shadow:
+        inset 1px 1.5px 2px rgba(255, 255, 255, 0.42),
+        -2px 3.5px 5px rgba(0, 0, 0, 0.36);
+    }
+
+    /* Parallel diagonal placement matching the physical Sugar Cube PHS */
+    .btn-y { left: 8px;  top: 25px; }
+    .btn-x { left: 48px; top: 3px;  }
+    .btn-b { left: 32px; top: 60px; }
+    .btn-a { left: 72px; top: 38px; }
+
+    .action-round-btn:active,
+    .action-round-btn.is-pressed {
+      transform: translateY(2px) scale(0.94);
+    }
+
+    /* Concise Stage Legend under the Console */
+    .stage-keymap {
+      margin-top: 1.125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 1rem;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      max-width: 480px;
+      text-align: center;
+    }
+
+    .stage-keymap kbd {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+
+    /* =====================================================================
+       RIGHT PANEL: WORKBENCH STUDIO TABS
+       ===================================================================== */
+    .studio-tablist {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-input);
+    }
+
+    .studio-tab {
+      appearance: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 0.6875rem 0.25rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .studio-tab[aria-selected="true"] {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom-color: var(--phs-cyan);
+      background: var(--bg-panel);
+    }
+
+    .studio-tabpanel {
+      padding: 1rem 1.125rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .studio-tabpanel[hidden] {
+      display: none;
+    }
+
+    /* Quick Action Grid inside Studio */
+    .action-dock-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .dock-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 0.5rem 0.625rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .dock-btn strong {
+      font-size: var(--text-body);
+      font-weight: 600;
+    }
+
+    .dock-btn span {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.98);
+    }
+
+    .dock-btn.is-highlight {
+      border-color: rgba(57, 200, 120, 0.55);
+      background: var(--status-eco-soft);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .dock-btn:hover {
+        border-color: var(--phs-cyan);
+      }
+    }
+
+    /* PHS SMS & Eco Feed Queue */
+    .sms-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 320px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .sms-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 0.5rem 0.625rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      font-size: var(--text-sm);
+    }
+
+    .sms-seq {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--phs-cyan);
+      font-weight: 600;
+    }
+
+    .sms-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .sms-sender {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sms-sender strong {
+      color: var(--text-primary);
+    }
+
+    .sms-reply-btn {
+      align-self: flex-start;
+      margin-top: 0.25rem;
+      appearance: none;
+      border: 1px solid var(--phs-cyan);
+      background: var(--phs-cyan-soft);
+      color: var(--text-primary);
+      border-radius: 4px;
+      padding: 0.1875rem 0.5rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .sms-reply-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Ruleset Sliders & Switches */
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .param-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .param-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--phs-cyan);
+      cursor: pointer;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.375rem 0;
+      font-size: var(--text-body);
+    }
+
+    .toggle-line input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--phs-cyan);
+      cursor: pointer;
+    }
+
+    /* Pixel Sprite Creator (12x12 Grid) */
+    .pixel-editor-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .pixel-grid-board {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1px;
+      background: var(--border-hairline);
+      border: 1px solid var(--border-strong);
+      width: 100%;
+      max-width: 252px;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+    }
+
+    .px-cell {
+      background: #101418;
+      border: none;
+      padding: 0;
+      cursor: crosshair;
+    }
+
+    .palette-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 2px solid var(--border-hairline);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-btn.is-selected {
+      border-color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    /* Canonical Cartridge Export & Save Dock */
+    .cartridge-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .primary-action-btn {
+      appearance: none;
+      border: none;
+      border-radius: 6px;
+      background: var(--phs-cyan);
+      color: #07191c;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 600;
+      padding: 0.5625rem 0.875rem;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .primary-action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .danger-btn {
+      border-color: rgba(229, 83, 61, 0.5);
+      color: #f48674;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 60;
+      max-width: 340px;
+      padding: 0.625rem 0.875rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--phs-cyan);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: var(--text-sm);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints (Split-Pane Preview & Mobile) */
+    @media (max-width: 1180px) {
+      .workbench-grid {
+        grid-template-columns: minmax(350px, 1fr) 360px;
+      }
+      .stage-center {
+        padding: 0.75rem 0.75rem;
+      }
+      .stage-keymap {
+        margin-top: 0.625rem;
+      }
+      .panel-left {
+        grid-column: 1 / -1;
+        border-right: none;
+        border-top: 1px solid var(--border-hairline);
+        padding: 0.75rem 1rem;
+        order: 3;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+      }
+      .panel-left .section-block + .section-block {
+        padding-top: 0;
+        border-top: none;
+      }
+    }
+
+    /* iOS Native Bottom Dock & Install Guide Dialog */
+    .ios-bottom-dock {
+      display: none;
+    }
+
+    .ios-guide-dialog {
+      max-width: 400px;
+      width: calc(100% - 2rem);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 1.125rem 1.25rem;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .ios-guide-dialog::backdrop {
+      background: rgba(8, 10, 14, 0.72);
+    }
+
+    .ios-guide-dialog h2 {
+      margin: 0 0 0.5rem;
+      font-size: var(--text-heading);
+    }
+
+    .ios-guide-steps {
+      margin: 0.5rem 0 1rem;
+      padding-left: 1.25rem;
+      font-size: var(--text-body);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    @media (max-width: 780px) {
+      .masthead {
+        gap: 0.375rem;
+        padding: max(0.45rem, env(safe-area-inset-top)) 0.75rem 0.45rem 0.75rem;
+      }
+      .brand-cluster {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.5rem;
+      }
+      .brand-cluster h1 {
+        font-size: 0.96rem;
+      }
+      .toolbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.35rem;
+      }
+      .seg-btn {
+        padding: 0.25rem 0.42rem;
+      }
+      .ctrl-btn {
+        padding: 0.28rem 0.48rem;
+      }
+      #shell-theme-select {
+        display: none;
+      }
+      .workbench-grid {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-height: auto;
+        padding-bottom: calc(62px + env(safe-area-inset-bottom));
+      }
+      .stage-keymap {
+        display: none;
+      }
+      .panel-right {
+        border-left: none;
+        border-top: none;
+      }
+      .panel-left {
+        border-top: none;
+        display: flex;
+        flex-direction: column;
+      }
+      .phs-hardware-wrap {
+        padding-top: 30px;
+      }
+      .phs-chassis {
+        width: min(332px, calc(100vw - 24px));
+        padding: 18px 18px 20px;
+      }
+      .phs-lower-cluster {
+        grid-template-columns: 104px 1fr 110px;
+      }
+      /* Mobile view switcher controlled by iOS Bottom Dock */
+      body[data-mobile-view="console"] .panel-left,
+      body[data-mobile-view="console"] .panel-right {
+        display: none;
+      }
+      body[data-mobile-view="console"] .stage-center {
+        min-height: calc(100dvh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        padding: 0.35rem 0.5rem;
+        justify-content: center;
+      }
+      body[data-mobile-view="telemetry"] .stage-center,
+      body[data-mobile-view="telemetry"] .panel-right {
+        display: none;
+      }
+      body[data-mobile-view="ops"] .stage-center,
+      body[data-mobile-view="ops"] .panel-left,
+      body[data-mobile-view="studio"] .stage-center,
+      body[data-mobile-view="studio"] .panel-left {
+        display: none;
+      }
+      .toast-banner {
+        bottom: calc(70px + env(safe-area-inset-bottom));
+        left: 0.75rem;
+        right: 0.75rem;
+        max-width: none;
+      }
+      .ios-bottom-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: rgba(21, 25, 30, 0.96);
+        border-top: 1px solid var(--border-hairline);
+        padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
+      }
+      .ios-dock-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        min-height: 44px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+      }
+      .ios-dock-btn.is-active {
+        color: var(--phs-cyan);
+        background: var(--phs-cyan-soft);
+        font-weight: 600;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      .masthead, .panel-right, .stage-keymap {
+        display: none !important;
+      }
+      .workbench-grid {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body data-mobile-view="console">
+  <header class="masthead">
+    <div class="brand-cluster">
+      <h1>方糖小灵通 · 永续养成工作台</h1>
+      <span class="save-status" id="save-status-label">第 1 世代 · 自动存档就绪</span>
+    </div>
+
+    <div class="toolbar-controls">
+      <div class="seg-group" role="group" aria-label="演化时间流速">
+        <button type="button" class="seg-btn" data-speed="0" aria-pressed="false">暂停</button>
+        <button type="button" class="seg-btn is-active" data-speed="1" aria-pressed="true">1× 实时</button>
+        <button type="button" class="seg-btn" data-speed="4" aria-pressed="false">4× 演进</button>
+        <button type="button" class="seg-btn" data-speed="10" aria-pressed="false">10× 加速</button>
+      </div>
+
+      <select id="shell-theme-select" class="ctrl-select" aria-label="方糖机身材质">
+        <option value="silver">阳极雾银 (原机色)</option>
+        <option value="ice-cyan">冰透青柠机身</option>
+        <option value="titanium">暖砂钛灰机身</option>
+        <option value="obsidian">暗夜石墨机身</option>
+      </select>
+
+      <button type="button" id="sound-toggle-btn" class="ctrl-btn" aria-pressed="true">和弦音: 开</button>
+      <button type="button" id="ios-install-guide-btn" class="ctrl-btn">iOS 安装</button>
+    </div>
+  </header>
+
+  <main class="workbench-grid">
+    <!-- LEFT WORKBENCH PANEL: ECO TELEMETRY & COMPENDIUM -->
+    <aside class="panel-left" aria-label="生态遥测与世代档案">
+      <section class="section-block">
+        <div class="section-head">
+          <h2>方糖灵状态遥测</h2>
+          <span class="section-meta" id="age-gen-meta">G1 · 0.0 天</span>
+        </div>
+
+        <div class="pet-identity">
+          <div class="pet-name-wrap">
+            <input
+              id="pet-name-input"
+              class="pet-name-input"
+              type="text"
+              maxlength="10"
+              value="方糖豆豆"
+              aria-label="方糖灵昵称（点击直接修改）"
+            />
+            <span class="pet-species-line" id="pet-stage-label">露珠幼体 · 成长 12%</span>
+          </div>
+          <div class="harmony-readout">
+            <strong class="kpi-value" id="harmony-kpi">88%</strong>
+            <span>生态平衡度</span>
+          </div>
+        </div>
+
+        <div class="vitals-list">
+          <div class="vital-row">
+            <span class="vital-label">有机饱食</span>
+            <div class="meter-track"><div class="meter-fill" id="bar-hunger" style="width: 82%"></div></div>
+            <span class="vital-val" id="val-hunger">82</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">甘露净洁</span>
+            <div class="meter-track"><div class="meter-fill" id="bar-clean" style="width: 86%"></div></div>
+            <span class="vital-val" id="val-clean">86</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">音律愉悦</span>
+            <div class="meter-track"><div class="meter-fill" id="bar-mood" style="width: 84%"></div></div>
+            <span class="vital-val" id="val-mood">84</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">光合活力</span>
+            <div class="meter-track"><div class="meter-fill is-eco" id="bar-energy" style="width: 90%"></div></div>
+            <span class="vital-val" id="val-energy">90</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">进化进度</span>
+            <div class="meter-track"><div class="meter-fill is-eco" id="bar-growth" style="width: 12%"></div></div>
+            <span class="vital-val" id="val-growth">12%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-head">
+          <h2>零废闭环物质流</h2>
+          <span class="section-meta" id="weather-meta">☀ 晴朗光合</span>
+        </div>
+
+        <table class="data-table" aria-label="可持续生态资源收支表">
+          <thead>
+            <tr>
+              <th>循环介质</th>
+              <th class="num">当前储量</th>
+              <th class="num">净产率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>微网绿能</td>
+              <td class="num" id="res-solar">24.0 Wh</td>
+              <td class="num rate-pos" id="rate-solar">+2.4/m</td>
+            </tr>
+            <tr>
+              <td>过滤甘露</td>
+              <td class="num" id="res-dew">18.0 ml</td>
+              <td class="num rate-pos" id="rate-dew">+1.6/m</td>
+            </tr>
+            <tr>
+              <td>堆肥养分</td>
+              <td class="num" id="res-compost">6.0 g</td>
+              <td class="num rate-neutral" id="rate-compost">待转化 0</td>
+            </tr>
+            <tr>
+              <td>有机口粮</td>
+              <td class="num" id="res-food">4 颗</td>
+              <td class="num rate-neutral" id="rate-crops">田块 1/3</td>
+            </tr>
+            <tr>
+              <td>碳中和积分</td>
+              <td class="num" id="res-credits">65 pts</td>
+              <td class="num rate-pos" id="rate-gene">传承加成 +0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-block">
+        <div class="section-head">
+          <h2>世代进化图鉴</h2>
+          <span class="section-meta" id="compendium-count">2 / 8 已解锁</span>
+        </div>
+        <div class="compendium-grid" id="compendium-grid"></div>
+      </section>
+    </aside>
+
+    <!-- CENTER STAGE: 1:1 SUGAR CUBE PHS CONSOLE -->
+    <section class="stage-center" aria-label="方糖小灵通实体掌机交互台">
+      <div class="phs-hardware-wrap">
+        <button
+          type="button"
+          class="phs-shoulder phs-shoulder-l"
+          id="hw-btn-l"
+          title="L键：切换液晶背光色调"
+          aria-label="左肩键：切换屏幕背光"
+        ></button>
+        <button
+          type="button"
+          class="phs-shoulder phs-shoulder-r"
+          id="hw-btn-r"
+          title="R键：切换下一个功能舱"
+          aria-label="右肩键：切换小灵通功能页"
+        ></button>
+        <button
+          type="button"
+          class="phs-top-pin"
+          id="hw-btn-power"
+          title="顶部橙色微动键：待机息屏 / 唤醒亮屏（可还原原图息屏状态）"
+          aria-label="顶部电源唤醒键"
+        ></button>
+        <div class="phs-antenna" aria-hidden="true">
+          <span class="phs-antenna-pulse" id="antenna-pulse"></span>
+        </div>
+
+        <div class="phs-chassis">
+          <div class="phs-bezel">
+            <div class="phs-lcd-frame">
+              <canvas id="phs-screen" width="480" height="384" aria-label="方糖小灵通液晶主屏幕"></canvas>
+              <div class="lcd-scanlines" id="lcd-scanlines"></div>
+            </div>
+          </div>
+
+          <!-- 4 tiny circular black speaker/mic holes directly beneath the screen -->
+          <div class="phs-mic-holes" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <!-- Upper Media Row: Red-orange right-pointing triangle (Play) & rounded square (Stop) -->
+          <div class="phs-media-row">
+            <button
+              type="button"
+              class="phs-play-btn"
+              id="hw-btn-play"
+              title="播放三角键 (Space)：时间流速切换 / 启动露珠采集小游戏"
+              aria-label="播放键"
+            >
+              <svg viewBox="0 0 38 36" aria-hidden="true">
+                <defs>
+                  <linearGradient id="playGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                    <stop offset="0%" stop-color="#f67864" />
+                    <stop offset="55%" stop-color="#e5533d" />
+                    <stop offset="100%" stop-color="#bd3b27" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M3.5 5.5 C3.5 3.2, 6.1 1.9, 8.1 3.1 L30.2 15.6 C32.1 16.7, 32.1 19.3, 30.2 20.4 L8.1 32.9 C6.1 34.1, 3.5 32.8, 3.5 30.5 Z"
+                  fill="url(#playGrad)"
+                />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="phs-stop-btn"
+              id="hw-btn-stop"
+              title="停止方键 (Esc)：返回生态家园主屏 / 节能休眠"
+              aria-label="停止返回键"
+            ></button>
+          </div>
+
+          <!-- Lower Control Cluster: Cyan D-Pad | Center Orange Stacked Pills | Diagonal Y/X & B/A -->
+          <div class="phs-lower-cluster">
+            <div class="dpad-well">
+              <div class="dpad-disc" id="dpad-disc">
+                <button type="button" class="dpad-hit dpad-up" data-dir="up" aria-label="十字键上"></button>
+                <button type="button" class="dpad-hit dpad-down" data-dir="down" aria-label="十字键下"></button>
+                <button type="button" class="dpad-hit dpad-left" data-dir="left" aria-label="十字键左"></button>
+                <button type="button" class="dpad-hit dpad-right" data-dir="right" aria-label="十字键右"></button>
+              </div>
+            </div>
+
+            <div class="center-pills">
+              <button
+                type="button"
+                class="pill-orange-btn"
+                id="hw-btn-select"
+                title="上橙键 (Select / Tab)：循环切换 6 大功能应用"
+                aria-label="切换应用功能键"
+              ></button>
+              <button
+                type="button"
+                class="pill-orange-btn"
+                id="hw-btn-start"
+                title="下橙键 (Start)：开启/关闭智能可持续生态托管"
+                aria-label="生态自动托管键"
+              ></button>
+            </div>
+
+            <div class="abxy-cluster">
+              <button type="button" class="action-round-btn is-vermilion btn-y" id="hw-btn-y" title="Y键 (I)：打开小灵通短信互助箱" aria-label="Y键">Y</button>
+              <button type="button" class="action-round-btn is-vermilion btn-x" id="hw-btn-x" title="X键 (U)：一键收集落叶堆肥与成熟作物" aria-label="X键">X</button>
+              <button type="button" class="action-round-btn is-cyan btn-b" id="hw-btn-b" title="B键 (K / Backspace)：返回上级 / 取消" aria-label="B键">B</button>
+              <button type="button" class="action-round-btn is-cyan btn-a" id="hw-btn-a" title="A键 (J / Enter)：确认执行 / 抚摸互动" aria-label="A键">A</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-keymap" aria-label="键盘快捷键提示">
+        <span><kbd>WASD</kbd> / <kbd>方向键</kbd> 十字导航</span>
+        <span><kbd>J</kbd> / <kbd>Enter</kbd> A确认</span>
+        <span><kbd>K</kbd> B返回</span>
+        <span><kbd>U</kbd> X一键循环</span>
+        <span><kbd>I</kbd> Y短信箱</span>
+        <span><kbd>Space</kbd> ▶倍速</span>
+      </div>
+    </section>
+
+    <!-- RIGHT WORKBENCH PANEL: GAME STUDIO, SMS TERMINAL, BALANCE TUNER & PIXEL CREATOR -->
+    <aside class="panel-right" aria-label="游戏工作台控制面板">
+      <div class="studio-tablist" role="tablist" aria-label="工作台模块切换">
+        <button type="button" role="tab" class="studio-tab" id="tab-btn-ops" aria-selected="true" aria-controls="tab-panel-ops">交互与短信</button>
+        <button type="button" role="tab" class="studio-tab" id="tab-btn-engine" aria-selected="false" aria-controls="tab-panel-engine">引擎调参</button>
+        <button type="button" role="tab" class="studio-tab" id="tab-btn-pixel" aria-selected="false" aria-controls="tab-panel-pixel">像素工坊</button>
+        <button type="button" role="tab" class="studio-tab" id="tab-btn-cart" aria-selected="false" aria-controls="tab-panel-cart">卡带存档</button>
+      </div>
+
+      <!-- TAB 1: DIRECT INTERACTION & PHS SMS INBOX -->
+      <div id="tab-panel-ops" role="tabpanel" aria-labelledby="tab-btn-ops" class="studio-tabpanel">
+        <section class="section-block">
+          <div class="section-head">
+            <h2>低碳照料与闭环作业</h2>
+            <span class="section-meta" id="steward-badge">手动照料中</span>
+          </div>
+          <div class="action-dock-grid">
+            <button type="button" class="dock-btn" id="act-feed">
+              <strong>投喂有机浆果</strong>
+              <span id="act-feed-sub">库存 4 颗 · 饱食 +26</span>
+            </button>
+            <button type="button" class="dock-btn" id="act-wash">
+              <strong>甘露净浴循环</strong>
+              <span id="act-wash-sub">耗 3ml 露水 · 转化为肥</span>
+            </button>
+            <button type="button" class="dock-btn" id="act-music">
+              <strong>和弦音律共鸣</strong>
+              <span>零资源消耗 · 愉悦 +18</span>
+            </button>
+            <button type="button" class="dock-btn" id="act-compost">
+              <strong>收集落叶与播种</strong>
+              <span id="act-compost-sub">自动清理并补种农田</span>
+            </button>
+            <button type="button" class="dock-btn" id="act-minigame">
+              <strong>露珠接接乐小游戏</strong>
+              <span>掌机实操 · 赢露水绿能</span>
+            </button>
+            <button type="button" class="dock-btn" id="act-legacy">
+              <strong>凝结世代传承卵</strong>
+              <span id="act-legacy-sub">需成体 100% 且平衡 ≥75%</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>小灵通短消息与生态委托</h2>
+            <button type="button" class="ctrl-btn" id="trigger-sms-btn">刷新信道</button>
+          </div>
+          <div class="sms-list" id="sms-list" role="log" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- TAB 2: SUSTAINABILITY ENGINE & RULESET TUNER -->
+      <div id="tab-panel-engine" role="tabpanel" aria-labelledby="tab-btn-engine" class="studio-tabpanel" hidden>
+        <section class="section-block">
+          <div class="section-head">
+            <h2>可持续数值平衡工作台</h2>
+            <span class="section-meta">实时热更新</span>
+          </div>
+
+          <div class="param-row">
+            <div class="param-label-line">
+              <label for="param-decay">生命代谢消耗倍率</label>
+              <span id="param-decay-val">1.0× 标准</span>
+            </div>
+            <input type="range" id="param-decay" min="0.4" max="2.2" step="0.2" value="1.0" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-label-line">
+              <label for="param-eco-yield">自然光合与甘露产率</label>
+              <span id="param-eco-yield-val">1.0× 标准</span>
+            </div>
+            <input type="range" id="param-eco-yield" min="0.6" max="2.6" step="0.2" value="1.0" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-label-line">
+              <label for="weather-override-select">微缩生态舱气象相位</label>
+            </div>
+            <select id="weather-override-select" class="ctrl-select" style="max-width: 100%">
+              <option value="auto">自动昼夜四相演化 (推荐)</option>
+              <option value="sunny">☀ 锁定：晴朗高光合 (+绿能)</option>
+              <option value="breeze">🍃 锁定：清风微网 (+愉悦/+风电)</option>
+              <option value="rain">🌧 锁定：甘霖润泽 (+过滤露水)</option>
+              <option value="starlight">🌙 锁定：星夜萤火 (+低耗休眠)</option>
+            </select>
+          </div>
+
+          <div class="param-row">
+            <div class="param-label-line">
+              <label for="lcd-mode-select">小灵通液晶显像管模式</label>
+            </div>
+            <select id="lcd-mode-select" class="ctrl-select" style="max-width: 100%">
+              <option value="tft">高对比彩屏 TFT (2004 彩屏版)</option>
+              <option value="jade">经典青绿点阵 LCD (2001 初代版)</option>
+              <option value="amber">暖珀护眼夜光屏</option>
+            </select>
+          </div>
+
+          <label class="toggle-line">
+            <span>智能可持续生态托管 (低指标自动照料)</span>
+            <input type="checkbox" id="toggle-auto-steward" />
+          </label>
+
+          <label class="toggle-line">
+            <span>显示 LCD 像素点阵网格线</span>
+            <input type="checkbox" id="toggle-scanlines" checked />
+          </label>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>生态舱硬件模块升级</h2>
+            <span class="section-meta" id="upgrade-credits-label">可用: 65 pts</span>
+          </div>
+          <div class="action-dock-grid" id="upgrade-dock-grid"></div>
+        </section>
+      </div>
+
+      <!-- TAB 3: 12x12 PIXEL SPRITE & ACCESSORY WORKSHOP -->
+      <div id="tab-panel-pixel" role="tabpanel" aria-labelledby="tab-btn-pixel" class="studio-tabpanel" hidden>
+        <section class="section-block">
+          <div class="section-head">
+            <h2>12×12 像素灵兽与挂件工坊</h2>
+            <span class="section-meta">所画即所得</span>
+          </div>
+
+          <div class="param-row">
+            <label for="pixel-target-select" class="section-meta">图层挂载方式</label>
+            <select id="pixel-target-select" class="ctrl-select" style="max-width: 100%">
+              <option value="hat">作为头顶像素挂件佩戴 (保留原生进化形态)</option>
+              <option value="body">完全替换方糖灵主角外观 (自定义物种)</option>
+              <option value="off">隐藏自定义像素图层</option>
+            </select>
+          </div>
+
+          <div class="pixel-editor-layout">
+            <div class="palette-bar" id="palette-bar" aria-label="像素画板选色器"></div>
+            <div class="pixel-grid-board" id="pixel-grid-board" role="grid" aria-label="12乘12像素绘图网格"></div>
+            <div class="toolbar-controls">
+              <button type="button" class="ctrl-btn" data-preset="antenna">小灵通天线帽</button>
+              <button type="button" class="ctrl-btn" data-preset="sprout">双叶新芽冠</button>
+              <button type="button" class="ctrl-btn" data-preset="crown">星光方糖冠</button>
+              <button type="button" class="ctrl-btn" data-preset="clear">清空画布</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: CARTRIDGE I/O & SNAPSHOT EXPORT -->
+      <div id="tab-panel-cart" role="tabpanel" aria-labelledby="tab-btn-cart" class="studio-tabpanel" hidden>
+        <section class="section-block">
+          <div class="section-head">
+            <h2>长线存档与游戏卡带管理</h2>
+            <span class="section-meta" id="total-playtime-meta">累计运行 0 分钟</span>
+          </div>
+          <p style="margin: 0; color: var(--text-muted); font-size: var(--text-sm);">
+            工作台每 5 秒自动写入本地持久化存储；关闭窗口后再次打开，系统将根据真实离线时长自动结算微网绿能、露水收集与待机休眠状态，保障长线可持续养成。
+          </p>
+
+          <div class="cartridge-actions">
+            <button type="button" class="primary-action-btn" id="export-png-btn">拍摄小灵通液晶纪念照 (.png)</button>
+            <button type="button" class="ctrl-btn" id="export-json-btn">导出游戏卡带存档 (.json)</button>
+            <button type="button" class="ctrl-btn" id="import-json-btn">导入游戏卡带存档 (.json)</button>
+            <input type="file" id="import-file-input" accept="application/json,.json" hidden />
+            <button type="button" class="ctrl-btn danger-btn" id="reset-save-btn">初始化全新第 1 世代存档</button>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2>历代传承纪念碑</h2>
+            <span class="section-meta" id="lineage-count-meta">0 代圆满记录</span>
+          </div>
+          <div class="sms-list" id="lineage-list"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="ios-bottom-dock" aria-label="iOS 掌机底部导航栏">
+    <button type="button" class="ios-dock-btn is-active" data-mview="console">掌机主屏</button>
+    <button type="button" class="ios-dock-btn" data-mview="telemetry">状态图鉴</button>
+    <button type="button" class="ios-dock-btn" data-mview="ops">照料短信</button>
+    <button type="button" class="ios-dock-btn" data-mview="studio">工坊存档</button>
+  </nav>
+
+  <dialog class="ios-guide-dialog" id="ios-guide-dialog" aria-labelledby="ios-guide-title">
+    <h2 id="ios-guide-title">在 iOS 桌面上安装「方糖小灵通」</h2>
+    <p style="margin: 0; color: var(--text-muted); font-size: var(--text-sm);">
+      本应用已按 iOS 全屏独立 WebApp 与 WebClip 规范封装，安装到主屏幕后将隐藏浏览器地址栏并支持离线运行：
+    </p>
+    <ol class="ios-guide-steps">
+      <li>使用 iPhone / iPad 自带 <strong>Safari</strong> 打开本页面。</li>
+      <li>点击屏幕底部的 <strong>分享按钮 [↑]</strong>（或选择下载配套 <code>.mobileconfig</code> 描述文件）。</li>
+      <li>向下滑动并点击 <strong>「添加到主屏幕」</strong>，右上角点 <strong>「添加」</strong> 即可在 iOS 桌面生成方糖小灵通独立图标。</li>
+    </ol>
+    <div style="display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap;">
+      <a href="./ios.mobileconfig" class="ctrl-btn" style="text-decoration: none;">下载 .mobileconfig 描述文件</a>
+      <button type="button" class="primary-action-btn" id="close-ios-guide-btn" style="padding: 0.35rem 0.85rem;">知道了</button>
+    </div>
+  </dialog>
+
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'sugar_cube_phs_eco_workbench_v1';
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* =====================================================================
+         1. SPECIES & SUSTAINABLE UPGRADE DEFINITIONS
+         ===================================================================== */
+      const SPECIES_CATALOG = [
+        {
+          id: 'egg',
+          name: '方糖晶卵',
+          stage: 0,
+          colorMain: '#e8f4f6',
+          colorSub: '#24b6c4',
+          eyeColor: '#132a2e',
+          hint: '初始晶卵形态'
+        },
+        {
+          id: 'droplet',
+          name: '露珠幼体',
+          stage: 1,
+          colorMain: '#52d6e3',
+          colorSub: '#e8fbff',
+          eyeColor: '#0c2329',
+          hint: '晶卵破壳孵化'
+        },
+        {
+          id: 'sprout',
+          name: '新芽少年',
+          stage: 2,
+          colorMain: '#59d98e',
+          colorSub: '#d9ffe7',
+          eyeColor: '#0f291a',
+          hint: '成长达 35% 进化'
+        },
+        {
+          id: 'solar_flora',
+          name: '光合森灵',
+          stage: 3,
+          colorMain: '#47cf73',
+          colorSub: '#ffe169',
+          eyeColor: '#132915',
+          hint: '高绿能储量进化'
+        },
+        {
+          id: 'tidal_aqua',
+          name: '潮汐水灵',
+          stage: 3,
+          colorMain: '#29b9f0',
+          colorSub: '#aef0ff',
+          eyeColor: '#0a2233',
+          hint: '高甘露净洁进化'
+        },
+        {
+          id: 'aero_breeze',
+          name: '清风羽灵',
+          stage: 3,
+          colorMain: '#ff9466',
+          colorSub: '#fff0d6',
+          eyeColor: '#2e150b',
+          hint: '高音律愉悦进化'
+        },
+        {
+          id: 'geo_crystal',
+          name: '晶矿星灵',
+          stage: 3,
+          colorMain: '#e6c15c',
+          colorSub: '#fff7d6',
+          eyeColor: '#292008',
+          hint: '安装萤火夜灯进化'
+        },
+        {
+          id: 'gaia_eternal',
+          name: '永续盖亚',
+          stage: 3,
+          colorMain: '#58f2c6',
+          colorSub: '#ff8b66',
+          eyeColor: '#0b2620',
+          hint: '第 2 世代以上高平衡进化'
+        }
+      ];
+
+      const ECO_MODULES = [
+        { id: 'solar2', name: '追光光伏板', cost: 45, desc: '绿能产率 +75%' },
+        { id: 'filter2', name: '竹炭雨水壶', cost: 45, desc: '甘露产率 +75%' },
+        { id: 'wormTower', name: '蚯蚓堆肥塔', cost: 55, desc: '自动拾取落叶转化养分' },
+        { id: 'mossWall', name: '苔藓负离子墙', cost: 65, desc: '代谢损耗降低 30%' },
+        { id: 'fireflyLamp', name: '萤火微光夜灯', cost: 75, desc: '夜间持续光合·解锁星灵' }
+      ];
+
+      const CROPS = [
+        { id: 'mint', name: '薄荷方糖果', growSec: 22, costCompost: 1, costDew: 2, yieldFood: 2, color: '#49d98a' },
+        { id: 'berry', name: '荧露蓝浆果', growSec: 38, costCompost: 2, costDew: 3, yieldFood: 4, color: '#3bc8f6' },
+        { id: 'algae', name: '螺旋微藻晶', growSec: 55, costCompost: 3, costDew: 4, yieldFood: 6, color: '#ffd15c' }
+      ];
+
+      const PIXEL_PALETTE = [
+        { hex: '', label: '透明擦除' },
+        { hex: '#141c22', label: '深墨黑' },
+        { hex: '#ffffff', label: '纯净白' },
+        { hex: '#24b6c4', label: '灵通青' },
+        { hex: '#e5533d', label: '朱砂橙红' },
+        { hex: '#f08226', label: '暖阳橘' },
+        { hex: '#39c878', label: '新芽绿' },
+        { hex: '#ffd24c', label: '星光黄' }
+      ];
+
+      const PRESET_GRIDS = {
+        antenna: (() => {
+          const g = Array(144).fill('');
+          g[6] = '#e5533d'; g[7] = '#f08226';
+          g[18] = '#ffffff'; g[30] = '#cfd8e3';
+          for (let x = 3; x <= 8; x++) g[36 + x] = '#24b6c4';
+          for (let x = 2; x <= 9; x++) g[48 + x] = '#141c22';
+          return g;
+        })(),
+        sprout: (() => {
+          const g = Array(144).fill('');
+          g[15] = '#39c878'; g[16] = '#39c878'; g[20] = '#39c878'; g[21] = '#39c878';
+          g[26] = '#39c878'; g[27] = '#ffd24c'; g[28] = '#39c878'; g[31] = '#39c878'; g[32] = '#39c878';
+          g[39] = '#39c878'; g[40] = '#39c878';
+          g[51] = '#141c22'; g[52] = '#39c878';
+          return g;
+        })(),
+        crown: (() => {
+          const g = Array(144).fill('');
+          g[14] = '#ffd24c'; g[17] = '#ffd24c'; g[18] = '#ffd24c'; g[21] = '#ffd24c';
+          for (let x = 2; x <= 9; x++) g[24 + x] = '#ffd24c';
+          g[39] = '#e5533d'; g[42] = '#24b6c4';
+          for (let x = 2; x <= 9; x++) g[36 + x] = g[36 + x] || '#f08226';
+          return g;
+        })()
+      };
+
+      /* =====================================================================
+         2. WEB AUDIO API POLYPHONIC PHS SYNTHESIZER (ZERO EXTERNAL ASSETS)
+         ===================================================================== */
+      class PhsAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        tone(freq, dur = 0.06, type = 'triangle', gainVal = 0.07, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.015);
+        }
+
+        keyClick(pitch = 780) {
+          this.tone(pitch, 0.042, 'square', 0.035);
+        }
+
+        confirmChime() {
+          this.tone(659.25, 0.07, 'triangle', 0.06, 0);
+          this.tone(880.0, 0.11, 'triangle', 0.065, 0.065);
+        }
+
+        cancelBeep() {
+          this.tone(440, 0.07, 'triangle', 0.05, 0);
+          this.tone(330, 0.09, 'triangle', 0.05, 0.06);
+        }
+
+        phsRingtone() {
+          // Authentic 2003 PHS 4-chord polyphonic arpeggio
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          notes.forEach((n, idx) => {
+            this.tone(n, 0.11, 'triangle', 0.06, idx * 0.095);
+          });
+        }
+
+        evolveFanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((n, idx) => {
+            this.tone(n, 0.16, 'triangle', 0.075, idx * 0.11);
+          });
+        }
+      }
+
+      const audio = new PhsAudioEngine();
+
+      /* =====================================================================
+         3. DEFAULT GAME STATE & PERSISTENCE
+         ===================================================================== */
+      function createInitialState() {
+        return {
+          version: 1,
+          poweredOn: true,
+          petName: '方糖豆豆',
+          generation: 1,
+          speciesId: 'droplet',
+          stage: 1,
+          growth: 14,
+          ageSeconds: 0,
+          totalPlaySeconds: 0,
+
+          hunger: 82,
+          clean: 86,
+          mood: 84,
+          energy: 90,
+
+          solar: 24,
+          dew: 18,
+          compost: 6,
+          rawWaste: 1,
+          compostProgress: 0,
+          foodStock: 4,
+          ecoCredits: 65,
+
+          weather: 'sunny',
+          weatherOverride: 'auto',
+          weatherTimer: 0,
+
+          speed: 1,
+          decayMult: 1.0,
+          yieldMult: 1.0,
+          autoSteward: false,
+          shellTheme: 'silver',
+          lcdMode: 'tft',
+          scanlines: true,
+          soundOn: true,
+
+          /* 6 PHS apps: 0=HOME, 1=FARM, 2=CARE, 3=SMS, 4=MINIGAME, 5=MODULES */
+          activeApp: 0,
+          cursorIndex: 0,
+
+          plots: [
+            { cropIdx: 0, progress: 14, planted: true },
+            { cropIdx: 1, progress: 0, planted: false },
+            { cropIdx: 0, progress: 0, planted: false }
+          ],
+
+          modules: {
+            solar2: false,
+            filter2: false,
+            wormTower: false,
+            mossWall: false,
+            fireflyLamp: false
+          },
+
+          unlockedSpecies: ['egg', 'droplet'],
+          lineageHistory: [],
+
+          pixelMode: 'hat',
+          customPixels: PRESET_GRIDS.antenna.slice(),
+
+          smsSeq: 3,
+          smsInbox: [
+            {
+              id: 3,
+              sender: '邻舱阿哲 (0571-8820)',
+              time: '09:20',
+              text: '我家微电网富余，用 2 颗有机口粮换我 14 Wh 绿能与 20 碳积分吗？',
+              quest: { costType: 'foodStock', costAmt: 2, rewardType: 'solar', rewardAmt: 14, credits: 20 },
+              done: false
+            },
+            {
+              id: 2,
+              sender: '绿洲气象台 (10000)',
+              time: '08:45',
+              text: '欢迎启用方糖小灵通生态舱！按 X 键或前往农场播种，可实现零废食物自给。',
+              quest: null,
+              done: true
+            }
+          ],
+
+          lastSavedAt: Date.now()
+        };
+      }
+
+      let state = createInitialState();
+
+      /* Runtime animation & mini-game transient state (not serialized) */
+      const runtime = {
+        petX: 118,
+        petTargetX: 135,
+        petFlip: 1,
+        hopPhase: 0,
+        emote: '',
+        emoteTimer: 0,
+        particles: [],
+        smsCooldown: 42,
+        selectedColor: '#24b6c4',
+        isDrawingPixel: false,
+        resetConfirmArmed: false,
+        miniGame: {
+          active: false,
+          timeLeft: 24,
+          playerX: 120,
+          score: 0,
+          drops: [],
+          spawnAcc: 0
+        }
+      };
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function computeEcoHarmony() {
+        const vitalAvg = (state.hunger + state.clean + state.mood + state.energy) / 4;
+        const wastePenalty = Math.min(18, state.rawWaste * 4.5);
+        const moduleBonus = Object.values(state.modules).filter(Boolean).length * 2.5;
+        const plantedBonus = state.plots.filter((p) => p.planted).length * 2;
+        return Math.round(clamp(vitalAvg - wastePenalty + moduleBonus + plantedBonus, 0, 100));
+      }
+
+      function getGeneMultiplier() {
+        return 1 + (state.generation - 1) * 0.15;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.classList.remove('is-visible');
+        }, 3200);
+      }
+
+      function setEmote(symbol, duration = 2.2) {
+        runtime.emote = symbol;
+        runtime.emoteTimer = duration;
+        runtime.hopPhase = 1.0;
+      }
+
+      /* =====================================================================
+         4. SAVE / LOAD & OFFLINE REAL-TIME SUSTAINABILITY SETTLEMENT
+         ===================================================================== */
+      function saveState(quiet = true) {
+        state.lastSavedAt = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const label = document.getElementById('save-status-label');
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          label.textContent = `第 ${state.generation} 世代 · 已存档 ${hh}:${mm}`;
+          if (!quiet) showToast('存档已写入本地存储');
+        } catch (_err) {
+          // Ignore quota errors in restricted frames
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          state = Object.assign(createInitialState(), parsed);
+          state.modules = Object.assign(createInitialState().modules, parsed.modules || {});
+          if (!Array.isArray(state.customPixels) || state.customPixels.length !== 144) {
+            state.customPixels = PRESET_GRIDS.antenna.slice();
+          }
+
+          // Offline real-time progression calculation (capped safely so pet never dies offline!)
+          const elapsedSec = Math.max(0, (Date.now() - (parsed.lastSavedAt || Date.now())) / 1000);
+          if (elapsedSec > 25) {
+            const effectiveMin = Math.min(elapsedSec / 60, 180);
+            const gainedSolar = +(effectiveMin * 1.4 * getGeneMultiplier()).toFixed(1);
+            const gainedDew = +(effectiveMin * 1.1 * getGeneMultiplier()).toFixed(1);
+            state.solar = clamp(+(state.solar + gainedSolar).toFixed(1), 0, 150);
+            state.dew = clamp(+(state.dew + gainedDew).toFixed(1), 0, 150);
+            state.hunger = clamp(state.hunger - effectiveMin * 0.25, 42, 100);
+            state.clean = clamp(state.clean - effectiveMin * 0.2, 45, 100);
+            state.plots.forEach((p) => {
+              if (p.planted) {
+                p.progress = Math.min(CROPS[p.cropIdx].growSec, p.progress + elapsedSec * 0.5);
+              }
+            });
+            pushSms(
+              '小灵通待机舱',
+              `离线 ${Math.round(elapsedSec / 60) || 1} 分钟进入低耗休眠，微网自动蓄能 +${gainedSolar} Wh，集露 +${gainedDew} ml。`,
+              null,
+              true
+            );
+          }
+        } catch (_e) {
+          state = createInitialState();
+        }
+      }
+
+      /* =====================================================================
+         5. PHS SMS & SUSTAINABLE MUTUAL-AID QUESTS
+         ===================================================================== */
+      const SMS_TEMPLATES = [
+        {
+          sender: '社区微电网 (95598)',
+          text: '晚高峰清洁电力吃紧，支援 10 Wh 微网绿能，回馈 24 碳积分与 2g 堆肥养分！',
+          quest: { costType: 'solar', costAmt: 10, rewardType: 'compost', rewardAmt: 2, credits: 24 }
+        },
+        {
+          sender: '邻舱小葵 (0571-6619)',
+          text: '想借 8 ml 过滤甘露浇灌苔藓，我用 3 颗有机浆果与 18 碳积分交换可以吗？',
+          quest: { costType: 'dew', costAmt: 8, rewardType: 'foodStock', rewardAmt: 3, credits: 18 }
+        },
+        {
+          sender: '零废种子站 (80082)',
+          text: '回收 2g 生态堆肥用于社区育苗，补贴 12 ml 过滤甘露与 22 碳积分！',
+          quest: { costType: 'compost', costAmt: 2, rewardType: 'dew', rewardAmt: 12, credits: 22 }
+        },
+        {
+          sender: '方糖植物园 (0571-3302)',
+          text: '征集 3 颗有机口粮供应幼灵保育站，奖励 15 Wh 绿能与 26 碳积分！',
+          quest: { costType: 'foodStock', costAmt: 3, rewardType: 'solar', rewardAmt: 15, credits: 26 }
+        }
+      ];
+
+      function pushSms(sender, text, quest = null, silent = false) {
+        state.smsSeq += 1;
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.smsInbox.unshift({
+          id: state.smsSeq,
+          sender,
+          time: timeStr,
+          text,
+          quest,
+          done: !quest
+        });
+        if (state.smsInbox.length > 12) state.smsInbox.pop();
+
+        if (!silent) {
+          audio.phsRingtone();
+          const pulse = document.getElementById('antenna-pulse');
+          pulse.classList.remove('is-ringing');
+          void pulse.offsetWidth;
+          pulse.classList.add('is-ringing');
+          showToast(`收到小灵通新短消息：${sender}`);
+        }
+        renderSmsList();
+      }
+
+      function spawnRandomQuestSms() {
+        const pendingCount = state.smsInbox.filter((m) => m.quest && !m.done).length;
+        if (pendingCount >= 3) {
+          showToast('短信箱已有 3 条待办互助委托，请先回复处理');
+          return;
+        }
+        const tpl = SMS_TEMPLATES[Math.floor(Math.random() * SMS_TEMPLATES.length)];
+        pushSms(tpl.sender, tpl.text, Object.assign({}, tpl.quest));
+      }
+
+      function fulfillSmsQuest(msgId) {
+        const msg = state.smsInbox.find((m) => m.id === msgId);
+        if (!msg || !msg.quest || msg.done) return;
+        const q = msg.quest;
+        if ((state[q.costType] || 0) < q.costAmt) {
+          audio.cancelBeep();
+          showToast('当前对应生态储量不足，暂无法完成互助交换');
+          return;
+        }
+        state[q.costType] = +(state[q.costType] - q.costAmt).toFixed(1);
+        state[q.rewardType] = +(state[q.rewardType] + q.rewardAmt).toFixed(1);
+        state.ecoCredits += q.credits;
+        state.mood = clamp(state.mood + 6, 0, 100);
+        msg.done = true;
+        audio.confirmChime();
+        setEmote('♥');
+        showToast(`互助达成！获得 +${q.credits} 碳中和积分`);
+        renderAllPanels();
+      }
+
+      /* =====================================================================
+         6. CORE CARE, CLOSED-LOOP FARMING & EVOLUTION ACTIONS
+         ===================================================================== */
+      function getResourceRates() {
+        const gene = getGeneMultiplier();
+        const yMult = state.yieldMult * gene;
+        let solarBase = 1.4;
+        let dewBase = 1.0;
+
+        if (state.weather === 'sunny') { solarBase = 2.8; dewBase = 0.6; }
+        else if (state.weather === 'breeze') { solarBase = 2.0; dewBase = 1.1; }
+        else if (state.weather === 'rain') { solarBase = 0.8; dewBase = 3.0; }
+        else if (state.weather === 'starlight') {
+          solarBase = state.modules.fireflyLamp ? 1.6 : 0.3;
+          dewBase = 1.4;
+        }
+
+        if (state.modules.solar2) solarBase *= 1.75;
+        if (state.modules.filter2) dewBase *= 1.75;
+
+        return {
+          solarPerMin: +(solarBase * yMult).toFixed(1),
+          dewPerMin: +(dewBase * yMult).toFixed(1)
+        };
+      }
+
+      function actionFeed() {
+        if (state.foodStock < 1) {
+          audio.cancelBeep();
+          showToast('有机口粮库存为 0，请前往农场播种收获');
+          return;
+        }
+        state.foodStock -= 1;
+        state.hunger = clamp(state.hunger + 26, 0, 100);
+        state.energy = clamp(state.energy + 8, 0, 100);
+        state.mood = clamp(state.mood + 6, 0, 100);
+        state.rawWaste = clamp(state.rawWaste + 1, 0, 6);
+        state.growth = clamp(state.growth + 2.5 * getGeneMultiplier(), 0, 100);
+        audio.confirmChime();
+        setEmote('🍓');
+        checkEvolution();
+        renderAllPanels();
+      }
+
+      function actionDewBath() {
+        if (state.dew < 3) {
+          audio.cancelBeep();
+          showToast('过滤甘露不足 3 ml，等待降雨或露水凝结');
+          return;
+        }
+        state.dew = +(state.dew - 3).toFixed(1);
+        state.clean = clamp(state.clean + 28, 0, 100);
+        state.mood = clamp(state.mood + 8, 0, 100);
+        // Closed-loop greywater recovery: bathing flushes organic waste straight into compost!
+        if (state.rawWaste > 0) {
+          state.compost = +(state.compost + state.rawWaste * 0.8).toFixed(1);
+          state.rawWaste = 0;
+        } else {
+          state.compost = +(state.compost + 0.5).toFixed(1);
+        }
+        audio.confirmChime();
+        setEmote('💧');
+        renderAllPanels();
+      }
+
+      function actionMusicResonance() {
+        state.mood = clamp(state.mood + 18, 0, 100);
+        state.energy = clamp(state.energy + 5, 0, 100);
+        state.growth = clamp(state.growth + 1.5 * getGeneMultiplier(), 0, 100);
+        audio.phsRingtone();
+        setEmote('♪');
+        checkEvolution();
+        renderAllPanels();
+      }
+
+      function actionPhotosynthesisRest() {
+        if (state.solar < 2) {
+          audio.cancelBeep();
+          showToast('微网绿能不足 2 Wh');
+          return;
+        }
+        state.solar = +(state.solar - 2).toFixed(1);
+        state.energy = clamp(state.energy + 28, 0, 100);
+        state.growth = clamp(state.growth + 3.2 * getGeneMultiplier(), 0, 100);
+        audio.confirmChime();
+        setEmote('☀');
+        checkEvolution();
+        renderAllPanels();
+      }
+
+      function actionQuickEcoCycle() {
+        let didSomething = false;
+
+        // 1. Collect raw leaf/organic waste into compost
+        if (state.rawWaste > 0) {
+          const gained = +(state.rawWaste * 1.2).toFixed(1);
+          state.compost = +(state.compost + gained).toFixed(1);
+          state.rawWaste = 0;
+          state.clean = clamp(state.clean + 8, 0, 100);
+          didSomething = true;
+        }
+
+        // 2. Harvest any ripe plots
+        state.plots.forEach((p) => {
+          if (p.planted) {
+            const crop = CROPS[p.cropIdx];
+            if (p.progress >= crop.growSec) {
+              state.foodStock += crop.yieldFood;
+              state.ecoCredits += 6;
+              p.planted = false;
+              p.progress = 0;
+              didSomething = true;
+            }
+          }
+        });
+
+        // 3. Auto-plant empty plots if resources permit
+        state.plots.forEach((p, idx) => {
+          if (!p.planted) {
+            const cropIdx = idx === 1 && state.compost >= 2 && state.dew >= 3 ? 1 : 0;
+            const crop = CROPS[cropIdx];
+            if (state.compost >= crop.costCompost && state.dew >= crop.costDew) {
+              state.compost = +(state.compost - crop.costCompost).toFixed(1);
+              state.dew = +(state.dew - crop.costDew).toFixed(1);
+              p.cropIdx = cropIdx;
+              p.progress = 0;
+              p.planted = true;
+              didSomething = true;
+            }
+          }
+        });
+
+        if (didSomething) {
+          audio.confirmChime();
+          setEmote('🌱');
+          showToast('已完成生态循环：落叶堆肥、果实收获与补种');
+        } else {
+          audio.keyClick(520);
+          showToast('当前农田正在生长中，暂无成熟果实或待清理落叶');
+        }
+        renderAllPanels();
+      }
+
+      function interactPlot(plotIdx) {
+        const p = state.plots[plotIdx];
+        if (!p) return;
+        const crop = CROPS[p.cropIdx];
+        if (p.planted) {
+          if (p.progress >= crop.growSec) {
+            state.foodStock += crop.yieldFood;
+            state.ecoCredits += 7;
+            p.planted = false;
+            p.progress = 0;
+            audio.confirmChime();
+            setEmote('🌱');
+            showToast(`收获 ${crop.name} +${crop.yieldFood} 颗，碳积分 +7`);
+          } else {
+            // Cycle crop selection only when empty; when growing, boost with 1ml dew
+            if (state.dew >= 1) {
+              state.dew = +(state.dew - 1).toFixed(1);
+              p.progress = Math.min(crop.growSec, p.progress + 7);
+              audio.keyClick(880);
+              showToast('滴灌 1 ml 甘露，作物生长加速');
+            }
+          }
+        } else {
+          // Pick best affordable crop or cycle
+          const nextIdx = (p.cropIdx + 1) % CROPS.length;
+          const candidate = CROPS[state.compost >= CROPS[nextIdx].costCompost && state.dew >= CROPS[nextIdx].costDew ? nextIdx : 0];
+          if (state.compost >= candidate.costCompost && state.dew >= candidate.costDew) {
+            state.compost = +(state.compost - candidate.costCompost).toFixed(1);
+            state.dew = +(state.dew - candidate.costDew).toFixed(1);
+            p.cropIdx = CROPS.indexOf(candidate);
+            p.progress = 0;
+            p.planted = true;
+            audio.confirmChime();
+            showToast(`已播种 ${candidate.name}`);
+          } else {
+            audio.cancelBeep();
+            showToast(`养分或露水不足（需 ${candidate.costCompost}g 养分 + ${candidate.costDew}ml 露水）`);
+          }
+        }
+        renderAllPanels();
+      }
+
+      function buyModule(modId) {
+        const mod = ECO_MODULES.find((m) => m.id === modId);
+        if (!mod || state.modules[modId]) return;
+        if (state.ecoCredits < mod.cost) {
+          audio.cancelBeep();
+          showToast(`碳中和积分不足（需 ${mod.cost} pts）`);
+          return;
+        }
+        state.ecoCredits -= mod.cost;
+        state.modules[modId] = true;
+        audio.evolveFanfare();
+        setEmote('⚡');
+        showToast(`已安装可持续模块：${mod.name}`);
+        renderAllPanels();
+      }
+
+      function unlockSpecies(id) {
+        if (!state.unlockedSpecies.includes(id)) {
+          state.unlockedSpecies.push(id);
+        }
+      }
+
+      function checkEvolution() {
+        const prevSpecies = state.speciesId;
+        if (state.stage === 0 && state.growth >= 10) {
+          state.stage = 1;
+          state.speciesId = 'droplet';
+          unlockSpecies('droplet');
+        } else if (state.stage === 1 && state.growth >= 35) {
+          state.stage = 2;
+          state.speciesId = 'sprout';
+          unlockSpecies('sprout');
+        } else if (state.stage === 2 && state.growth >= 75) {
+          state.stage = 3;
+          const harmony = computeEcoHarmony();
+          if (state.generation >= 2 && harmony >= 88) {
+            state.speciesId = 'gaia_eternal';
+          } else if (state.modules.fireflyLamp && state.energy >= 82) {
+            state.speciesId = 'geo_crystal';
+          } else if (state.solar >= state.dew && state.solar >= 32) {
+            state.speciesId = 'solar_flora';
+          } else if (state.clean >= 85 && state.dew >= 24) {
+            state.speciesId = 'tidal_aqua';
+          } else {
+            state.speciesId = 'aero_breeze';
+          }
+          unlockSpecies(state.speciesId);
+        }
+
+        if (state.speciesId !== prevSpecies) {
+          const sp = SPECIES_CATALOG.find((s) => s.id === state.speciesId);
+          audio.evolveFanfare();
+          setEmote('★', 3.5);
+          pushSms('方糖进化图谱', `恭喜！「${state.petName}」已进化为【${sp ? sp.name : state.speciesId}】！`, null, true);
+          showToast(`生命进化：${state.petName} 成长为【${sp ? sp.name : ''}】！`);
+          renderCompendium();
+        }
+      }
+
+      function triggerGenerationalLegacy() {
+        const harmony = computeEcoHarmony();
+        if (state.growth < 100 || harmony < 75) {
+          audio.cancelBeep();
+          showToast(`世代传承需成长达 100% 且生态平衡度 ≥75%（当前成长 ${Math.floor(state.growth)}%，平衡 ${harmony}%）`);
+          return;
+        }
+        const sp = SPECIES_CATALOG.find((s) => s.id === state.speciesId) || SPECIES_CATALOG[3];
+        state.lineageHistory.unshift({
+          gen: state.generation,
+          name: state.petName,
+          speciesName: sp.name,
+          harmony,
+          date: new Date().toLocaleDateString('zh-CN')
+        });
+
+        state.generation += 1;
+        state.stage = 0;
+        state.speciesId = 'egg';
+        state.growth = 0;
+        state.ageSeconds = 0;
+        state.hunger = 88;
+        state.clean = 92;
+        state.mood = 90;
+        state.energy = 95;
+        state.ecoCredits += 40;
+        unlockSpecies('egg');
+
+        audio.evolveFanfare();
+        setEmote('★', 4);
+        pushSms(
+          '世代传承碑林',
+          `第 ${state.generation - 1} 世代圆满化为生态母树！第 ${state.generation} 世代晶卵已凝结，永久光合与成长效率提升至 +${(state.generation - 1) * 15}%。`,
+          null,
+          true
+        );
+        showToast(`进入第 ${state.generation} 世代！继承永久生态基因加成 +${(state.generation - 1) * 15}%`);
+        saveState();
+        renderAllPanels();
+      }
+
+      /* =====================================================================
+         7. PLAYABLE IN-SCREEN MINI-GAME: DEWDROP & PHOTON CATCHER
+         ===================================================================== */
+      function startMiniGame() {
+        state.poweredOn = true;
+        state.activeApp = 4;
+        runtime.miniGame.active = true;
+        runtime.miniGame.timeLeft = 24;
+        runtime.miniGame.playerX = 120;
+        runtime.miniGame.score = 0;
+        runtime.miniGame.drops = [];
+        runtime.miniGame.spawnAcc = 0;
+        audio.confirmChime();
+        showToast('露珠接接乐开始！用十字键 ◄ ► 或 A/D 移动接住露珠与阳光');
+      }
+
+      function updateMiniGame(realDt) {
+        const mg = runtime.miniGame;
+        if (!mg.active) return;
+        mg.timeLeft -= realDt;
+        mg.spawnAcc += realDt;
+
+        if (mg.spawnAcc >= 0.48) {
+          mg.spawnAcc = 0;
+          const roll = Math.random();
+          let kind = 'dew';
+          if (roll > 0.52 && roll <= 0.82) kind = 'sun';
+          else if (roll > 0.82) kind = 'smog';
+          mg.drops.push({
+            x: 22 + Math.random() * 196,
+            y: 26,
+            vy: 56 + Math.random() * 36,
+            kind
+          });
+        }
+
+        for (let i = mg.drops.length - 1; i >= 0; i--) {
+          const d = mg.drops[i];
+          d.y += d.vy * realDt;
+          if (Math.abs(d.x - mg.playerX) < 17 && d.y >= 138 && d.y <= 162) {
+            if (d.kind === 'dew') {
+              mg.score += 3;
+              state.dew = clamp(+(state.dew + 1.2).toFixed(1), 0, 180);
+              audio.keyClick(940);
+            } else if (d.kind === 'sun') {
+              mg.score += 4;
+              state.solar = clamp(+(state.solar + 1.5).toFixed(1), 0, 180);
+              audio.keyClick(1120);
+            } else {
+              mg.score = Math.max(0, mg.score - 3);
+              audio.cancelBeep();
+            }
+            mg.drops.splice(i, 1);
+          } else if (d.y > 168) {
+            mg.drops.splice(i, 1);
+          }
+        }
+
+        if (mg.timeLeft <= 0) {
+          mg.active = false;
+          const bonusCredits = Math.max(5, Math.round(mg.score * 0.8));
+          state.ecoCredits += bonusCredits;
+          state.mood = clamp(state.mood + 12, 0, 100);
+          state.growth = clamp(state.growth + 3, 0, 100);
+          audio.evolveFanfare();
+          checkEvolution();
+          showToast(`采集结束！得分 ${mg.score}，获碳积分 +${bonusCredits} pts`);
+          renderAllPanels();
+        }
+      }
+
+      /* =====================================================================
+         8. SIMULATION TICK LOOP (SUSTAINABLE CLOSED-LOOP ENGINE)
+         ===================================================================== */
+      function stepSimulation(realDt) {
+        state.totalPlaySeconds += realDt;
+        if (runtime.miniGame.active && state.activeApp === 4) {
+          updateMiniGame(realDt);
+        }
+
+        if (state.speed === 0 || !state.poweredOn) return;
+        const dt = realDt * state.speed;
+        state.ageSeconds += dt;
+
+        // Weather cycle
+        if (state.weatherOverride !== 'auto') {
+          state.weather = state.weatherOverride;
+        } else {
+          state.weatherTimer += dt;
+          if (state.weatherTimer >= 55) {
+            state.weatherTimer = 0;
+            const order = ['sunny', 'breeze', 'rain', 'starlight'];
+            const next = order[(order.indexOf(state.weather) + 1) % order.length];
+            state.weather = next;
+          }
+        }
+
+        // Resource generation
+        const rates = getResourceRates();
+        state.solar = clamp(+(state.solar + (rates.solarPerMin / 60) * dt).toFixed(2), 0, 180);
+        state.dew = clamp(+(state.dew + (rates.dewPerMin / 60) * dt).toFixed(2), 0, 180);
+
+        // Worm tower passive waste composting
+        if (state.modules.wormTower && state.rawWaste > 0) {
+          state.compostProgress += dt;
+          if (state.compostProgress >= 10) {
+            state.compostProgress = 0;
+            state.rawWaste -= 1;
+            state.compost = +(state.compost + 1.4).toFixed(1);
+          }
+        }
+
+        // Crop growth
+        state.plots.forEach((p) => {
+          if (p.planted) {
+            const rainBoost = state.weather === 'rain' ? 1.35 : 1.0;
+            p.progress = Math.min(CROPS[p.cropIdx].growSec, p.progress + dt * rainBoost);
+          }
+        });
+
+        // Vital metabolism (softened by Moss Wall & Starlight sleep)
+        const mossFactor = state.modules.mossWall ? 0.7 : 1.0;
+        const nightFactor = state.weather === 'starlight' ? 0.65 : 1.0;
+        const decay = state.decayMult * mossFactor * nightFactor * (dt / 60);
+
+        state.hunger = clamp(state.hunger - 3.1 * decay, 0, 100);
+        state.clean = clamp(state.clean - (2.2 + state.rawWaste * 0.5) * decay, 0, 100);
+        state.mood = clamp(state.mood - 2.4 * decay, 0, 100);
+        state.energy = clamp(
+          state.energy + (state.weather === 'starlight' ? 2.5 * (dt / 60) : -1.8 * decay),
+          0,
+          100
+        );
+
+        // Natural leaf/organic dropping cycle
+        if (Math.random() < 0.012 * dt && state.rawWaste < 5) {
+          state.rawWaste += 1;
+        }
+
+        // Sustainable growth progression when Eco-Harmony >= 55%
+        const harmony = computeEcoHarmony();
+        if (harmony >= 55) {
+          const growthRate = (0.85 + (harmony - 55) * 0.025) * getGeneMultiplier();
+          state.growth = clamp(state.growth + growthRate * (dt / 60), 0, 100);
+          checkEvolution();
+        }
+
+        // Auto-Steward sustainable automation
+        if (state.autoSteward) {
+          if (state.rawWaste >= 2 || state.plots.some((p) => !p.planted || p.progress >= CROPS[p.cropIdx].growSec)) {
+            if (Math.random() < 0.15) actionQuickEcoCycle();
+          }
+          if (state.hunger < 45 && state.foodStock >= 1) actionFeed();
+          if (state.clean < 45 && state.dew >= 3) actionDewBath();
+          if (state.mood < 45) {
+            state.mood = clamp(state.mood + 12, 0, 100);
+          }
+        }
+
+        // Periodic incoming PHS community SMS
+        runtime.smsCooldown -= realDt;
+        if (runtime.smsCooldown <= 0) {
+          runtime.smsCooldown = 85;
+          const pending = state.smsInbox.filter((m) => m.quest && !m.done).length;
+          if (pending < 2) spawnRandomQuestSms();
+        }
+      }
+
+      /* =====================================================================
+         9. PIXEL ART LCD CANVAS RENDERER (240 x 192 NATIVE)
+         ===================================================================== */
+      const canvas = document.getElementById('phs-screen');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const APP_NAMES = ['家园', '农场', '照料', '灵通', '采集', '改造'];
+
+      function drawSpeciesSprite(targetCtx, speciesId, cx, cy, scale = 2, tick = 0, flip = 1, includeCustom = true) {
+        if (includeCustom && state.pixelMode === 'body') {
+          drawCustomGrid(targetCtx, cx - 6 * scale, cy - 12 * scale, scale);
+          return;
+        }
+
+        const sp = SPECIES_CATALOG.find((s) => s.id === speciesId) || SPECIES_CATALOG[1];
+        const bob = prefersReducedMotion.matches ? 0 : Math.round(Math.sin(tick * 4) * 1);
+
+        targetCtx.save();
+        targetCtx.translate(cx, cy + bob);
+        targetCtx.scale(flip, 1);
+
+        // Ground shadow
+        targetCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        targetCtx.fillRect(-7 * scale, -1 * scale, 14 * scale, 2 * scale);
+
+        if (speciesId === 'egg') {
+          targetCtx.fillStyle = sp.colorMain;
+          targetCtx.fillRect(-5 * scale, -11 * scale, 10 * scale, 10 * scale);
+          targetCtx.fillRect(-4 * scale, -13 * scale, 8 * scale, 13 * scale);
+          targetCtx.fillStyle = sp.colorSub;
+          targetCtx.fillRect(-3 * scale, -9 * scale, 2 * scale, 2 * scale);
+          targetCtx.fillRect(1 * scale, -6 * scale, 2 * scale, 2 * scale);
+        } else {
+          // Rounded Sugar-Cube body silhouette
+          targetCtx.fillStyle = sp.colorMain;
+          targetCtx.fillRect(-6 * scale, -12 * scale, 12 * scale, 10 * scale);
+          targetCtx.fillRect(-5 * scale, -13 * scale, 10 * scale, 12 * scale);
+
+          // Belly highlight
+          targetCtx.fillStyle = sp.colorSub;
+          targetCtx.fillRect(-4 * scale, -6 * scale, 8 * scale, 4 * scale);
+
+          // Cute stubby feet
+          targetCtx.fillStyle = sp.colorMain;
+          targetCtx.fillRect(-5 * scale, -1 * scale, 3 * scale, 1 * scale);
+          targetCtx.fillRect(2 * scale, -1 * scale, 3 * scale, 1 * scale);
+
+          // Species signature features
+          if (speciesId === 'sprout' || speciesId === 'solar_flora' || speciesId === 'gaia_eternal') {
+            targetCtx.fillStyle = '#39c878';
+            targetCtx.fillRect(0, -16 * scale, 1 * scale, 3 * scale);
+            targetCtx.fillRect(-3 * scale, -17 * scale, 3 * scale, 2 * scale);
+            targetCtx.fillRect(1 * scale, -17 * scale, 3 * scale, 2 * scale);
+            if (speciesId === 'solar_flora' || speciesId === 'gaia_eternal') {
+              targetCtx.fillStyle = '#ffd24c';
+              targetCtx.fillRect(-1 * scale, -18 * scale, 3 * scale, 2 * scale);
+            }
+          } else if (speciesId === 'tidal_aqua') {
+            targetCtx.fillStyle = '#aef0ff';
+            targetCtx.fillRect(-8 * scale, -10 * scale, 2 * scale, 4 * scale);
+            targetCtx.fillRect(6 * scale, -10 * scale, 2 * scale, 4 * scale);
+            targetCtx.fillRect(-1 * scale, -16 * scale, 2 * scale, 3 * scale);
+          } else if (speciesId === 'aero_breeze') {
+            targetCtx.fillStyle = '#fff0d6';
+            targetCtx.fillRect(-9 * scale, -11 * scale, 3 * scale, 5 * scale);
+            targetCtx.fillRect(6 * scale, -11 * scale, 3 * scale, 5 * scale);
+          } else if (speciesId === 'geo_crystal') {
+            targetCtx.fillStyle = '#fff7d6';
+            targetCtx.fillRect(-4 * scale, -16 * scale, 2 * scale, 3 * scale);
+            targetCtx.fillRect(0, -17 * scale, 2 * scale, 4 * scale);
+            targetCtx.fillRect(3 * scale, -15 * scale, 2 * scale, 2 * scale);
+          }
+
+          // Blinking pixel eyes
+          const blink = !prefersReducedMotion.matches && (Math.floor(tick * 2.2) % 9 === 0);
+          targetCtx.fillStyle = sp.eyeColor;
+          if (blink) {
+            targetCtx.fillRect(-4 * scale, -9 * scale, 2 * scale, 1 * scale);
+            targetCtx.fillRect(2 * scale, -9 * scale, 2 * scale, 1 * scale);
+          } else {
+            targetCtx.fillRect(-4 * scale, -10 * scale, 2 * scale, 2 * scale);
+            targetCtx.fillRect(2 * scale, -10 * scale, 2 * scale, 2 * scale);
+          }
+
+          // Rosy cheeks
+          targetCtx.fillStyle = '#ff7d6b';
+          targetCtx.fillRect(-5 * scale, -8 * scale, 1 * scale, 1 * scale);
+          targetCtx.fillRect(4 * scale, -8 * scale, 1 * scale, 1 * scale);
+        }
+
+        targetCtx.restore();
+
+        // Optional custom 12x12 hat accessory perched on head!
+        if (includeCustom && state.pixelMode === 'hat') {
+          drawCustomGrid(targetCtx, Math.round(cx - 6), Math.round(cy - 13 * scale - 11 + bob), 1);
+        }
+      }
+
+      function drawCustomGrid(targetCtx, left, top, pxSize) {
+        for (let y = 0; y < 12; y++) {
+          for (let x = 0; x < 12; x++) {
+            const hex = state.customPixels[y * 12 + x];
+            if (hex) {
+              targetCtx.fillStyle = hex;
+              targetCtx.fillRect(left + x * pxSize, top + y * pxSize, pxSize, pxSize);
+            }
+          }
+        }
+      }
+
+      function renderLcdScreen(timestamp) {
+        const t = timestamp / 1000;
+        ctx.save();
+        ctx.scale(2, 2);
+        ctx.imageSmoothingEnabled = false;
+
+        // Powered-off authentic black acrylic state (matches reference photo!)
+        if (!state.poweredOn) {
+          ctx.fillStyle = '#090b0e';
+          ctx.fillRect(0, 0, 240, 192);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.font = '11px sans-serif';
+          ctx.fillText('PHS 待机息屏 · 按顶部橙键或 A 键唤醒', 28, 100);
+          ctx.restore();
+          return;
+        }
+
+        // Sky background based on weather & LCD shader
+        let skyTop = '#18384a';
+        let skyBot = '#265c6e';
+        if (state.weather === 'sunny') { skyTop = '#226b80'; skyBot = '#63b8c2'; }
+        else if (state.weather === 'breeze') { skyTop = '#23596d'; skyBot = '#57a89a'; }
+        else if (state.weather === 'rain') { skyTop = '#1e3142'; skyBot = '#35536b'; }
+        else if (state.weather === 'starlight') { skyTop = '#0e1624'; skyBot = '#1c2c42'; }
+
+        const grad = ctx.createLinearGradient(0, 18, 0, 146);
+        grad.addColorStop(0, skyTop);
+        grad.addColorStop(1, skyBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 240, 192);
+
+        // Top PHS Status Bar (0..18px)
+        ctx.fillStyle = 'rgba(10, 16, 22, 0.84)';
+        ctx.fillRect(0, 0, 240, 18);
+
+        // PHS Signal bars
+        ctx.fillStyle = '#24b6c4';
+        for (let b = 0; b < 4; b++) {
+          ctx.fillRect(5 + b * 4, 12 - b * 2, 3, 3 + b * 2);
+        }
+        ctx.fillStyle = '#edf1f5';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('PHS', 23, 13);
+
+        const weatherText = {
+          sunny: '晴·光合',
+          breeze: '风·微网',
+          rain: '雨·集露',
+          starlight: '夜·休眠'
+        }[state.weather] || '晴';
+        ctx.fillStyle = '#9fe8f0';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`${weatherText} G${state.generation}`, 54, 13);
+
+        const harmony = computeEcoHarmony();
+        ctx.fillStyle = harmony >= 75 ? '#39c878' : '#efb034';
+        ctx.fillText(`生态 ${harmony}%`, 132, 13);
+
+        // Battery icon
+        ctx.strokeStyle = '#edf1f5';
+        ctx.strokeRect(212, 5, 20, 8);
+        ctx.fillStyle = '#39c878';
+        const batW = Math.round(clamp(state.solar / 100, 0.15, 1) * 16);
+        ctx.fillRect(214, 7, batW, 4);
+
+        // Render active PHS application body (18..172px)
+        if (state.activeApp === 0) {
+          renderHomeTerrarium(t);
+        } else if (state.activeApp === 1) {
+          renderFarmApp(t);
+        } else if (state.activeApp === 2) {
+          renderCareApp();
+        } else if (state.activeApp === 3) {
+          renderSmsApp();
+        } else if (state.activeApp === 4) {
+          renderMiniGameApp(t);
+        } else if (state.activeApp === 5) {
+          renderModulesApp();
+        }
+
+        // Bottom PHS Navigation Tab Strip (172..192px)
+        ctx.fillStyle = 'rgba(10, 15, 20, 0.92)';
+        ctx.fillRect(0, 172, 240, 20);
+        for (let i = 0; i < APP_NAMES.length; i++) {
+          const x = i * 40;
+          if (i === state.activeApp) {
+            ctx.fillStyle = '#24b6c4';
+            ctx.fillRect(x + 2, 174, 36, 16);
+            ctx.fillStyle = '#071a1e';
+          } else {
+            ctx.fillStyle = '#9aa5b4';
+          }
+          ctx.font = '10px sans-serif';
+          ctx.fillText(APP_NAMES[i], x + 10, 185);
+        }
+
+        // Optional monochrome retro LCD tint shader (Jade 2001 / Amber Night)
+        if (state.lcdMode === 'jade') {
+          ctx.fillStyle = 'rgba(84, 214, 146, 0.24)';
+          ctx.globalCompositeOperation = 'color';
+          ctx.fillRect(0, 0, 240, 192);
+          ctx.globalCompositeOperation = 'source-over';
+        } else if (state.lcdMode === 'amber') {
+          ctx.fillStyle = 'rgba(245, 166, 66, 0.26)';
+          ctx.globalCompositeOperation = 'color';
+          ctx.fillRect(0, 0, 240, 192);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.restore();
+      }
+
+      function renderHomeTerrarium(t) {
+        // Weather sky details
+        if (state.weather === 'sunny') {
+          ctx.fillStyle = '#ffe066';
+          ctx.fillRect(198, 28, 18, 18);
+          ctx.fillStyle = 'rgba(255, 234, 138, 0.25)';
+          ctx.fillRect(194, 24, 26, 26);
+        } else if (state.weather === 'starlight') {
+          ctx.fillStyle = '#fff5b8';
+          [[34, 34], [78, 28], [142, 40], [198, 30], [170, 52]].forEach(([sx, sy], idx) => {
+            if ((Math.floor(t * 2) + idx) % 3 !== 0) ctx.fillRect(sx, sy, 2, 2);
+          });
+        } else if (state.weather === 'rain' && !prefersReducedMotion.matches) {
+          ctx.fillStyle = 'rgba(174, 236, 255, 0.65)';
+          for (let r = 0; r < 14; r++) {
+            const rx = (r * 19 + Math.floor(t * 45)) % 230;
+            const ry = 22 + ((r * 29 + Math.floor(t * 110)) % 115);
+            ctx.fillRect(rx, ry, 1, 6);
+          }
+        }
+
+        // Moss wall background upgrade
+        if (state.modules.mossWall) {
+          ctx.fillStyle = 'rgba(46, 138, 87, 0.45)';
+          for (let mx = 12; mx < 228; mx += 18) {
+            ctx.fillRect(mx, 118, 12, 24);
+          }
+        }
+
+        // Terrarium grass & soil floor
+        ctx.fillStyle = '#2d7a53';
+        ctx.fillRect(0, 140, 240, 8);
+        ctx.fillStyle = '#1f4a38';
+        ctx.fillRect(0, 148, 240, 24);
+
+        // Installed Sustainable Hardware Icons inside Terrarium
+        // 1. Micro Solar Panel (left)
+        ctx.fillStyle = state.modules.solar2 ? '#39c878' : '#7f8c9a';
+        ctx.fillRect(16, 126, 4, 14);
+        ctx.fillStyle = '#1b4f72';
+        ctx.fillRect(8, 118, 22, 9);
+        ctx.fillStyle = '#5dade2';
+        ctx.fillRect(10, 120, 7, 5);
+        ctx.fillRect(19, 120, 9, 5);
+
+        // 2. Rainwater Dew Collector Barrel
+        ctx.fillStyle = '#24b6c4';
+        ctx.fillRect(36, 126, 12, 14);
+        ctx.fillStyle = '#aef0ff';
+        const dewH = Math.round(clamp(state.dew / 60, 0.1, 1) * 10);
+        ctx.fillRect(38, 138 - dewH, 8, dewH);
+
+        // 3. Mini Crop Sprouts preview on right
+        state.plots.forEach((p, idx) => {
+          const px = 176 + idx * 19;
+          ctx.fillStyle = '#4a3525';
+          ctx.fillRect(px, 138, 14, 4);
+          if (p.planted) {
+            const crop = CROPS[p.cropIdx];
+            const ratio = p.progress / crop.growSec;
+            const h = Math.max(3, Math.round(ratio * 12));
+            ctx.fillStyle = ratio >= 1 ? crop.color : '#58d68d';
+            ctx.fillRect(px + 5, 138 - h, 4, h);
+            if (ratio >= 1) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(px + 6, 134 - h, 2, 2);
+            }
+          }
+        });
+
+        // Firefly Night Lamp upgrade
+        if (state.modules.fireflyLamp) {
+          ctx.fillStyle = '#5d6d7e';
+          ctx.fillRect(156, 116, 2, 24);
+          ctx.fillStyle = '#ffe066';
+          ctx.fillRect(153, 112, 8, 6);
+        }
+
+        // Organic fallen leaves / waste waiting for compost
+        for (let w = 0; w < state.rawWaste; w++) {
+          ctx.fillStyle = '#d98841';
+          ctx.fillRect(62 + w * 18, 137, 6, 3);
+        }
+
+        // Autonomous gentle wandering of SugarSprite
+        if (!prefersReducedMotion.matches) {
+          if (Math.abs(runtime.petX - runtime.petTargetX) < 2) {
+            if (Math.random() < 0.02) {
+              runtime.petTargetX = 68 + Math.random() * 92;
+            }
+          } else {
+            const dir = runtime.petTargetX > runtime.petX ? 1 : -1;
+            runtime.petFlip = dir;
+            runtime.petX += dir * 0.45;
+          }
+        }
+
+        const hopOffset = runtime.hopPhase > 0 ? Math.sin(runtime.hopPhase * Math.PI) * 9 : 0;
+        if (runtime.hopPhase > 0) runtime.hopPhase = Math.max(0, runtime.hopPhase - 0.05);
+
+        drawSpeciesSprite(ctx, state.speciesId, Math.round(runtime.petX), Math.round(140 - hopOffset), 3, t, runtime.petFlip, true);
+
+        // Emote speech bubble
+        if (runtime.emoteTimer > 0) {
+          runtime.emoteTimer -= 0.016;
+          const bx = Math.round(runtime.petX - 12);
+          const by = Math.round(82 - hopOffset);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(bx, by, 24, 16);
+          ctx.fillStyle = '#13161a';
+          ctx.font = '11px sans-serif';
+          ctx.fillText(runtime.emote, bx + 6, by + 12);
+        }
+
+        // Soft hint bar
+        ctx.fillStyle = 'rgba(12, 18, 24, 0.62)';
+        ctx.fillRect(6, 22, 228, 16);
+        ctx.fillStyle = '#dce6f0';
+        ctx.font = '10px sans-serif';
+        const sp = SPECIES_CATALOG.find((s) => s.id === state.speciesId);
+        ctx.fillText(`${state.petName} [${sp ? sp.name : ''}] · A抚摸 X生态循环`, 12, 33);
+      }
+
+      function renderFarmApp() {
+        ctx.fillStyle = 'rgba(13, 22, 28, 0.86)';
+        ctx.fillRect(8, 22, 224, 144);
+
+        ctx.fillStyle = '#edf1f5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`有机种植与堆肥舱 (养分:${state.compost.toFixed(1)}g 露水:${state.dew.toFixed(0)}ml)`, 14, 37);
+
+        state.plots.forEach((p, idx) => {
+          const x = 16 + idx * 71;
+          const y = 46;
+          const selected = (state.cursorIndex % 3) === idx;
+          ctx.fillStyle = selected ? 'rgba(36, 182, 196, 0.24)' : 'rgba(255, 255, 255, 0.05)';
+          ctx.fillRect(x, y, 64, 88);
+          if (selected) {
+            ctx.strokeStyle = '#24b6c4';
+            ctx.strokeRect(x, y, 64, 88);
+          }
+
+          const crop = CROPS[p.cropIdx];
+          ctx.fillStyle = '#edf1f5';
+          ctx.font = '10px sans-serif';
+          ctx.fillText(`${idx + 1}号田`, x + 18, y + 14);
+
+          if (p.planted) {
+            const pct = Math.min(100, Math.round((p.progress / crop.growSec) * 100));
+            ctx.fillStyle = crop.color;
+            const sh = 8 + Math.round((pct / 100) * 22);
+            ctx.fillRect(x + 27, y + 56 - sh, 10, sh);
+            ctx.fillStyle = pct >= 100 ? '#39c878' : '#9aa5b4';
+            ctx.fillText(pct >= 100 ? '可收获(A)' : `生长 ${pct}%`, x + 8, y + 76);
+          } else {
+            ctx.fillStyle = '#737f8f';
+            ctx.fillText('空置田块', x + 11, y + 46);
+            ctx.fillStyle = '#24b6c4';
+            ctx.fillText('按A播种', x + 13, y + 76);
+          }
+        });
+
+        ctx.fillStyle = '#9aa5b4';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('◄►选田块 · A播种/滴灌/收获 · X一键全收补种', 14, 154);
+      }
+
+      function renderCareApp() {
+        ctx.fillStyle = 'rgba(13, 22, 28, 0.88)';
+        ctx.fillRect(8, 22, 224, 144);
+        ctx.fillStyle = '#edf1f5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('低碳照料与生活互动 (▲▼选择 · A执行)', 14, 37);
+
+        const items = [
+          `1. 投喂有机果实 (库存 ${state.foodStock} 颗 → 饱食+26)`,
+          `2. 甘露净浴循环 (耗 3ml 露水 → 净洁+28 产肥)`,
+          `3. 和弦音律共鸣 (零耗材抚摸 → 愉悦+18)`,
+          `4. 光合冥想休眠 (耗 2Wh 绿能 → 活力+28 促成长)`
+        ];
+
+        items.forEach((label, idx) => {
+          const sel = (state.cursorIndex % 4) === idx;
+          const y = 45 + idx * 27;
+          ctx.fillStyle = sel ? '#24b6c4' : 'rgba(255,255,255,0.06)';
+          ctx.fillRect(14, y, 212, 22);
+          ctx.fillStyle = sel ? '#07191c' : '#edf1f5';
+          ctx.font = '10px sans-serif';
+          ctx.fillText(label, 20, y + 14);
+        });
+      }
+
+      function renderSmsApp() {
+        ctx.fillStyle = 'rgba(13, 22, 28, 0.9)';
+        ctx.fillRect(8, 22, 224, 144);
+        ctx.fillStyle = '#24b6c4';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('小灵通短消息信箱 (▲▼翻阅 · A答应互助)', 14, 37);
+
+        const list = state.smsInbox.slice(0, 3);
+        list.forEach((m, idx) => {
+          const sel = (state.cursorIndex % Math.max(1, list.length)) === idx;
+          const y = 44 + idx * 38;
+          ctx.fillStyle = sel ? 'rgba(36, 182, 196, 0.22)' : 'rgba(255,255,255,0.05)';
+          ctx.fillRect(14, y, 212, 34);
+          if (sel) {
+            ctx.strokeStyle = '#24b6c4';
+            ctx.strokeRect(14, y, 212, 34);
+          }
+          ctx.fillStyle = '#edf1f5';
+          ctx.font = 'bold 10px sans-serif';
+          const badge = m.quest && !m.done ? '[待互助]' : '[已读]';
+          ctx.fillText(`${badge} ${m.sender.slice(0, 13)}`, 18, y + 13);
+          ctx.fillStyle = '#9aa5b4';
+          ctx.font = '10px sans-serif';
+          ctx.fillText(m.text.slice(0, 19) + '…', 18, y + 27);
+        });
+      }
+
+      function renderMiniGameApp(t) {
+        const mg = runtime.miniGame;
+        if (!mg.active) {
+          ctx.fillStyle = 'rgba(13, 22, 28, 0.88)';
+          ctx.fillRect(14, 30, 212, 126);
+          ctx.fillStyle = '#24b6c4';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('像素采集：甘霖露珠接接乐', 44, 58);
+          ctx.fillStyle = '#edf1f5';
+          ctx.font = '10px sans-serif';
+          ctx.fillText('移动方糖灵接住 💧甘露 与 ☀阳光光子', 32, 82);
+          ctx.fillText('避开 ☁酸雨灰尘，采集所得直接汇入生态舱', 24, 98);
+          ctx.fillStyle = '#f08226';
+          ctx.fillRect(62, 116, 116, 24);
+          ctx.fillStyle = '#121518';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('按 A 键或 ▶ 开始采集', 69, 132);
+          return;
+        }
+
+        // Active Mini-Game HUD
+        ctx.fillStyle = 'rgba(10, 16, 22, 0.72)';
+        ctx.fillRect(8, 22, 224, 16);
+        ctx.fillStyle = '#edf1f5';
+        ctx.font = '10px monospace';
+        ctx.fillText(`倒计时 ${Math.ceil(mg.timeLeft)}s   采集得分 ${mg.score}`, 16, 33);
+
+        ctx.fillStyle = '#2d7a53';
+        ctx.fillRect(0, 156, 240, 16);
+
+        mg.drops.forEach((d) => {
+          if (d.kind === 'dew') {
+            ctx.fillStyle = '#45d6ff';
+            ctx.fillRect(Math.round(d.x - 3), Math.round(d.y - 4), 6, 8);
+          } else if (d.kind === 'sun') {
+            ctx.fillStyle = '#ffd24c';
+            ctx.fillRect(Math.round(d.x - 4), Math.round(d.y - 4), 8, 8);
+          } else {
+            ctx.fillStyle = '#8b95a1';
+            ctx.fillRect(Math.round(d.x - 5), Math.round(d.y - 3), 10, 6);
+          }
+        });
+
+        drawSpeciesSprite(ctx, state.speciesId, Math.round(mg.playerX), 156, 2, t, 1, true);
+      }
+
+      function renderModulesApp() {
+        ctx.fillStyle = 'rgba(13, 22, 28, 0.9)';
+        ctx.fillRect(8, 22, 224, 144);
+        ctx.fillStyle = '#edf1f5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`生态舱改造与传承 (碳积分:${state.ecoCredits} pts)`, 14, 36);
+
+        const list = ECO_MODULES.slice(0, 4);
+        list.forEach((mod, idx) => {
+          const sel = (state.cursorIndex % 5) === idx;
+          const owned = state.modules[mod.id];
+          const y = 42 + idx * 23;
+          ctx.fillStyle = sel ? '#24b6c4' : 'rgba(255,255,255,0.06)';
+          ctx.fillRect(14, y, 212, 20);
+          ctx.fillStyle = sel ? '#07191c' : (owned ? '#39c878' : '#edf1f5');
+          ctx.font = '10px sans-serif';
+          ctx.fillText(`${owned ? '✓已装' : mod.cost + 'pt'} ${mod.name} (${mod.desc})`, 18, y + 14);
+        });
+
+        // 5th row: Generational Legacy
+        const selLegacy = (state.cursorIndex % 5) === 4;
+        ctx.fillStyle = selLegacy ? '#f08226' : 'rgba(240, 130, 38, 0.18)';
+        ctx.fillRect(14, 136, 212, 22);
+        ctx.fillStyle = selLegacy ? '#121518' : '#ffd29e';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(`★ 凝结第 ${state.generation + 1} 世代传承晶卵 (成长:${Math.floor(state.growth)}%)`, 18, 151);
+      }
+
+      /* =====================================================================
+         10. HARDWARE BUTTON DISPATCHER & KEYBOARD CONTROLS
+         ===================================================================== */
+      function pressHardwareInput(action) {
+        if (!state.poweredOn) {
+          if (action === 'power' || action === 'a' || action === 'start') {
+            state.poweredOn = true;
+            audio.confirmChime();
+            showToast('方糖小灵通已唤醒亮屏');
+          }
+          return;
+        }
+
+        if (action === 'power') {
+          state.poweredOn = !state.poweredOn;
+          audio.keyClick(480);
+          showToast(state.poweredOn ? '屏幕已唤醒' : '已进入息屏待机（还原实机息屏外观）');
+          return;
+        }
+
+        if (action === 'l') {
+          const modes = ['tft', 'jade', 'amber'];
+          state.lcdMode = modes[(modes.indexOf(state.lcdMode) + 1) % modes.length];
+          document.getElementById('lcd-mode-select').value = state.lcdMode;
+          audio.keyClick(720);
+          showToast(`切换液晶显像模式：${state.lcdMode.toUpperCase()}`);
+          return;
+        }
+
+        if (action === 'r' || action === 'select') {
+          state.activeApp = (state.activeApp + 1) % APP_NAMES.length;
+          state.cursorIndex = 0;
+          audio.keyClick(820);
+          return;
+        }
+
+        if (action === 'start') {
+          state.autoSteward = !state.autoSteward;
+          document.getElementById('toggle-auto-steward').checked = state.autoSteward;
+          audio.confirmChime();
+          showToast(state.autoSteward ? '已开启智能可持续生态托管' : '已切换为手动精细照料');
+          renderAllPanels();
+          return;
+        }
+
+        if (action === 'play') {
+          if (state.activeApp === 4 && !runtime.miniGame.active) {
+            startMiniGame();
+            return;
+          }
+          const speeds = [1, 4, 10, 0];
+          const next = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
+          setSimSpeed(next);
+          audio.keyClick(900);
+          return;
+        }
+
+        if (action === 'stop') {
+          runtime.miniGame.active = false;
+          state.activeApp = 0;
+          audio.cancelBeep();
+          return;
+        }
+
+        if (action === 'x') {
+          actionQuickEcoCycle();
+          return;
+        }
+
+        if (action === 'y') {
+          state.activeApp = 3;
+          state.cursorIndex = 0;
+          audio.keyClick(860);
+          return;
+        }
+
+        if (action === 'b') {
+          if (runtime.miniGame.active) {
+            runtime.miniGame.active = false;
+          } else {
+            state.activeApp = 0;
+          }
+          audio.cancelBeep();
+          return;
+        }
+
+        // Directional D-Pad handling
+        if (['up', 'down', 'left', 'right'].includes(action)) {
+          audio.keyClick(680);
+          const disc = document.getElementById('dpad-disc');
+          disc.dataset.tilt = action;
+          clearTimeout(pressHardwareInput._tiltTimer);
+          pressHardwareInput._tiltTimer = setTimeout(() => { disc.dataset.tilt = ''; }, 140);
+
+          if (state.activeApp === 4 && runtime.miniGame.active) {
+            if (action === 'left') runtime.miniGame.playerX = clamp(runtime.miniGame.playerX - 18, 18, 222);
+            if (action === 'right') runtime.miniGame.playerX = clamp(runtime.miniGame.playerX + 18, 18, 222);
+            return;
+          }
+
+          if (state.activeApp === 0) {
+            if (action === 'left') state.activeApp = (state.activeApp + APP_NAMES.length - 1) % APP_NAMES.length;
+            if (action === 'right') state.activeApp = (state.activeApp + 1) % APP_NAMES.length;
+            if (action === 'up') actionMusicResonance();
+            if (action === 'down') actionQuickEcoCycle();
+          } else if (state.activeApp === 1) {
+            if (action === 'left') state.cursorIndex = (state.cursorIndex + 2) % 3;
+            if (action === 'right') state.cursorIndex = (state.cursorIndex + 1) % 3;
+          } else {
+            if (action === 'up') state.cursorIndex = Math.max(0, state.cursorIndex - 1);
+            if (action === 'down') state.cursorIndex += 1;
+            if (action === 'left') state.activeApp = (state.activeApp + APP_NAMES.length - 1) % APP_NAMES.length;
+            if (action === 'right') state.activeApp = (state.activeApp + 1) % APP_NAMES.length;
+          }
+          return;
+        }
+
+        // 'A' Confirm action per active app
+        if (action === 'a') {
+          if (state.activeApp === 0) {
+            state.mood = clamp(state.mood + 6, 0, 100);
+            audio.confirmChime();
+            setEmote('♥');
+            renderAllPanels();
+          } else if (state.activeApp === 1) {
+            interactPlot(state.cursorIndex % 3);
+          } else if (state.activeApp === 2) {
+            const idx = state.cursorIndex % 4;
+            if (idx === 0) actionFeed();
+            else if (idx === 1) actionDewBath();
+            else if (idx === 2) actionMusicResonance();
+            else actionPhotosynthesisRest();
+          } else if (state.activeApp === 3) {
+            const list = state.smsInbox.slice(0, 3);
+            const msg = list[state.cursorIndex % Math.max(1, list.length)];
+            if (msg && msg.quest && !msg.done) fulfillSmsQuest(msg.id);
+            else showToast('该短消息已处理完毕');
+          } else if (state.activeApp === 4) {
+            if (!runtime.miniGame.active) startMiniGame();
+          } else if (state.activeApp === 5) {
+            const idx = state.cursorIndex % 5;
+            if (idx < 4) buyModule(ECO_MODULES[idx].id);
+            else triggerGenerationalLegacy();
+          }
+        }
+      }
+
+      /* =====================================================================
+         11. WORKBENCH DOM SYNCHRONIZATION & UI RENDERING
+         ===================================================================== */
+      function setSimSpeed(spd) {
+        state.speed = spd;
+        document.querySelectorAll('.seg-btn[data-speed]').forEach((btn) => {
+          const active = Number(btn.dataset.speed) === spd;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function applyMeter(barId, valId, value, suffix = '') {
+        const rounded = Math.round(value);
+        const bar = document.getElementById(barId);
+        const val = document.getElementById(valId);
+        bar.style.width = `${clamp(rounded, 0, 100)}%`;
+        bar.classList.toggle('is-low', rounded < 35);
+        bar.classList.toggle('is-warn', rounded >= 35 && rounded < 60);
+        val.textContent = `${rounded}${suffix}`;
+      }
+
+      function renderTelemetry() {
+        const sp = SPECIES_CATALOG.find((s) => s.id === state.speciesId) || SPECIES_CATALOG[1];
+        const days = (state.ageSeconds / 120).toFixed(1);
+        document.getElementById('age-gen-meta').textContent = `G${state.generation} · ${days} 生态日`;
+        document.getElementById('pet-stage-label').textContent = `${sp.name} · 成长 ${Math.floor(state.growth)}%`;
+
+        const harmony = computeEcoHarmony();
+        const hk = document.getElementById('harmony-kpi');
+        hk.textContent = `${harmony}%`;
+        hk.style.color = harmony >= 75 ? 'var(--status-eco)' : (harmony >= 50 ? 'var(--status-warn)' : 'var(--phs-vermilion)');
+
+        applyMeter('bar-hunger', 'val-hunger', state.hunger);
+        applyMeter('bar-clean', 'val-clean', state.clean);
+        applyMeter('bar-mood', 'val-mood', state.mood);
+        applyMeter('bar-energy', 'val-energy', state.energy);
+        applyMeter('bar-growth', 'val-growth', state.growth, '%');
+
+        const weatherMap = {
+          sunny: '☀ 晴朗光合',
+          breeze: '🍃 清风微网',
+          rain: '🌧 甘霖润泽',
+          starlight: '🌙 星夜萤火'
+        };
+        document.getElementById('weather-meta').textContent = weatherMap[state.weather] || '☀ 晴朗';
+
+        const rates = getResourceRates();
+        document.getElementById('res-solar').textContent = `${state.solar.toFixed(1)} Wh`;
+        document.getElementById('rate-solar').textContent = `+${rates.solarPerMin}/m`;
+        document.getElementById('res-dew').textContent = `${state.dew.toFixed(1)} ml`;
+        document.getElementById('rate-dew').textContent = `+${rates.dewPerMin}/m`;
+        document.getElementById('res-compost').textContent = `${state.compost.toFixed(1)} g`;
+        document.getElementById('rate-compost').textContent = `落叶 ${state.rawWaste}`;
+        document.getElementById('res-food').textContent = `${state.foodStock} 颗`;
+        document.getElementById('rate-crops').textContent = `种植 ${state.plots.filter((p) => p.planted).length}/3`;
+        document.getElementById('res-credits').textContent = `${state.ecoCredits} pts`;
+        document.getElementById('rate-gene').textContent = `基因 +${(state.generation - 1) * 15}%`;
+
+        // Quick action dock subtitles
+        document.getElementById('steward-badge').textContent = state.autoSteward ? '智能托管运行中' : '手动精细照料';
+        document.getElementById('act-feed-sub').textContent = `库存 ${state.foodStock} 颗 · 饱食 +26`;
+        document.getElementById('act-wash-sub').textContent = `存量 ${state.dew.toFixed(0)}ml · 耗3ml产肥`;
+        const ripeCount = state.plots.filter((p) => p.planted && p.progress >= CROPS[p.cropIdx].growSec).length;
+        document.getElementById('act-compost-sub').textContent = `落叶 ${state.rawWaste} · 可收果实 ${ripeCount}`;
+
+        const legacyBtn = document.getElementById('act-legacy');
+        const readyLegacy = state.growth >= 100 && harmony >= 75;
+        legacyBtn.classList.toggle('is-highlight', readyLegacy);
+        document.getElementById('act-legacy-sub').textContent = readyLegacy
+          ? `已就绪 · 凝结第 ${state.generation + 1} 代`
+          : `成长 ${Math.floor(state.growth)}% · 需平衡≥75%`;
+
+        document.getElementById('upgrade-credits-label').textContent = `可用: ${state.ecoCredits} pts`;
+        document.getElementById('total-playtime-meta').textContent = `累计运行 ${Math.max(1, Math.round(state.totalPlaySeconds / 60))} 分钟`;
+      }
+
+      function renderCompendium() {
+        const grid = document.getElementById('compendium-grid');
+        grid.textContent = '';
+        document.getElementById('compendium-count').textContent = `${state.unlockedSpecies.length} / ${SPECIES_CATALOG.length} 已解锁`;
+
+        SPECIES_CATALOG.forEach((sp) => {
+          const unlocked = state.unlockedSpecies.includes(sp.id);
+          const slot = document.createElement('div');
+          slot.className = `species-slot${unlocked ? ' is-unlocked' : ''}`;
+          slot.title = unlocked ? `${sp.name}（${sp.hint}）` : `未解锁：${sp.hint}`;
+
+          const mini = document.createElement('canvas');
+          mini.width = 36;
+          mini.height = 36;
+          const mctx = mini.getContext('2d');
+          mctx.imageSmoothingEnabled = false;
+
+          if (unlocked) {
+            drawSpeciesSprite(mctx, sp.id, 18, 31, 2, 0, 1, false);
+          } else {
+            drawSpeciesSprite(mctx, sp.id, 18, 31, 2, 0, 1, false);
+            mctx.globalCompositeOperation = 'source-in';
+            mctx.fillStyle = '#39424e';
+            mctx.fillRect(0, 0, 36, 36);
+            mctx.globalCompositeOperation = 'source-over';
+          }
+
+          const label = document.createElement('span');
+          label.className = 'species-name';
+          label.textContent = unlocked ? sp.name : '???';
+
+          slot.appendChild(mini);
+          slot.appendChild(label);
+          grid.appendChild(slot);
+        });
+      }
+
+      function renderSmsList() {
+        const box = document.getElementById('sms-list');
+        box.textContent = '';
+        state.smsInbox.forEach((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'sms-item';
+
+          const seq = document.createElement('div');
+          seq.className = 'sms-seq';
+          seq.textContent = String(idx + 1).padStart(2, '0');
+
+          const body = document.createElement('div');
+          body.className = 'sms-body';
+
+          const head = document.createElement('div');
+          head.className = 'sms-sender';
+          const strong = document.createElement('strong');
+          strong.textContent = m.sender;
+          const time = document.createElement('span');
+          time.textContent = m.time;
+          head.appendChild(strong);
+          head.appendChild(time);
+
+          const txt = document.createElement('div');
+          txt.textContent = m.text;
+
+          body.appendChild(head);
+          body.appendChild(txt);
+
+          if (m.quest && !m.done) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sms-reply-btn';
+            btn.textContent = `答应互助 (+${m.quest.credits} 碳积分)`;
+            btn.addEventListener('click', () => fulfillSmsQuest(m.id));
+            body.appendChild(btn);
+          }
+
+          row.appendChild(seq);
+          row.appendChild(body);
+          box.appendChild(row);
+        });
+      }
+
+      function renderUpgradesAndLineage() {
+        const grid = document.getElementById('upgrade-dock-grid');
+        grid.textContent = '';
+        ECO_MODULES.forEach((mod) => {
+          const owned = state.modules[mod.id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `dock-btn${owned ? ' is-highlight' : ''}`;
+          btn.disabled = owned;
+          const title = document.createElement('strong');
+          title.textContent = `${owned ? '✓ ' : ''}${mod.name}`;
+          const sub = document.createElement('span');
+          sub.textContent = owned ? `已启用 · ${mod.desc}` : `${mod.cost} 碳积分 · ${mod.desc}`;
+          btn.appendChild(title);
+          btn.appendChild(sub);
+          btn.addEventListener('click', () => buyModule(mod.id));
+          grid.appendChild(btn);
+        });
+
+        const linBox = document.getElementById('lineage-list');
+        linBox.textContent = '';
+        document.getElementById('lineage-count-meta').textContent = `${state.lineageHistory.length} 代圆满记录`;
+        if (state.lineageHistory.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.color = 'var(--text-muted)';
+          empty.style.fontSize = 'var(--text-sm)';
+          empty.textContent = '当成体成长达 100% 且生态平衡度 ≥75% 时，可凝结下一世代晶卵并在此镌刻生态母树档案。';
+          linBox.appendChild(empty);
+        } else {
+          state.lineageHistory.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'sms-item';
+            const seq = document.createElement('div');
+            seq.className = 'sms-seq';
+            seq.textContent = `G${item.gen}`;
+            const body = document.createElement('div');
+            body.className = 'sms-body';
+            body.textContent = `${item.name}（${item.speciesName}）· 平衡度 ${item.harmony}% · ${item.date}`;
+            row.appendChild(seq);
+            row.appendChild(body);
+            linBox.appendChild(row);
+          });
+        }
+      }
+
+      function renderPixelEditor() {
+        const pal = document.getElementById('palette-bar');
+        pal.textContent = '';
+        PIXEL_PALETTE.forEach((sw) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `swatch-btn${runtime.selectedColor === sw.hex ? ' is-selected' : ''}`;
+          btn.title = sw.label;
+          btn.setAttribute('aria-label', sw.label);
+          btn.style.background = sw.hex || 'repeating-linear-gradient(45deg, #2a3038 0 4px, #171b20 4px 8px)';
+          btn.addEventListener('click', () => {
+            runtime.selectedColor = sw.hex;
+            renderPixelEditor();
+          });
+          pal.appendChild(btn);
+        });
+
+        const board = document.getElementById('pixel-grid-board');
+        if (board.childElementCount !== 144) {
+          board.textContent = '';
+          for (let i = 0; i < 144; i++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'px-cell';
+            cell.setAttribute('aria-label', `像素格 ${i + 1}`);
+            const paint = () => {
+              state.customPixels[i] = runtime.selectedColor;
+              cell.style.background = runtime.selectedColor || '#101418';
+            };
+            cell.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              runtime.isDrawingPixel = true;
+              paint();
+            });
+            cell.addEventListener('pointerenter', () => {
+              if (runtime.isDrawingPixel) paint();
+            });
+            board.appendChild(cell);
+          }
+          window.addEventListener('pointerup', () => {
+            if (runtime.isDrawingPixel) {
+              runtime.isDrawingPixel = false;
+              saveState();
+            }
+          });
+        }
+
+        Array.from(board.children).forEach((cell, i) => {
+          cell.style.background = state.customPixels[i] || '#101418';
+        });
+      }
+
+      function applyThemeAndSettingsToDom() {
+        document.documentElement.dataset.shell = state.shellTheme === 'silver' ? '' : state.shellTheme;
+        document.getElementById('shell-theme-select').value = state.shellTheme;
+        document.getElementById('pet-name-input').value = state.petName;
+        document.getElementById('param-decay').value = String(state.decayMult);
+        document.getElementById('param-decay-val').textContent = `${state.decayMult.toFixed(1)}×`;
+        document.getElementById('param-eco-yield').value = String(state.yieldMult);
+        document.getElementById('param-eco-yield-val').textContent = `${state.yieldMult.toFixed(1)}×`;
+        document.getElementById('weather-override-select').value = state.weatherOverride;
+        document.getElementById('lcd-mode-select').value = state.lcdMode;
+        document.getElementById('toggle-auto-steward').checked = state.autoSteward;
+        document.getElementById('toggle-scanlines').checked = state.scanlines;
+        document.getElementById('lcd-scanlines').classList.toggle('is-hidden', !state.scanlines);
+        document.getElementById('pixel-target-select').value = state.pixelMode;
+
+        audio.enabled = state.soundOn;
+        const sBtn = document.getElementById('sound-toggle-btn');
+        sBtn.textContent = `和弦音: ${state.soundOn ? '开' : '关'}`;
+        sBtn.setAttribute('aria-pressed', String(state.soundOn));
+        setSimSpeed(state.speed);
+      }
+
+      function renderAllPanels() {
+        renderTelemetry();
+        renderCompendium();
+        renderSmsList();
+        renderUpgradesAndLineage();
+      }
+
+      /* =====================================================================
+         12. EVENT BINDINGS & WAI-ARIA KEYBOARD ACCESSIBILITY
+         ===================================================================== */
+      function bindEvents() {
+        // Speed segmented buttons
+        document.querySelectorAll('.seg-btn[data-speed]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setSimSpeed(Number(btn.dataset.speed));
+            audio.keyClick(840);
+          });
+        });
+
+        document.getElementById('shell-theme-select').addEventListener('change', (e) => {
+          state.shellTheme = e.target.value;
+          document.documentElement.dataset.shell = state.shellTheme === 'silver' ? '' : state.shellTheme;
+          saveState();
+        });
+
+        document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+          state.soundOn = !state.soundOn;
+          audio.enabled = state.soundOn;
+          const sBtn = document.getElementById('sound-toggle-btn');
+          sBtn.textContent = `和弦音: ${state.soundOn ? '开' : '关'}`;
+          sBtn.setAttribute('aria-pressed', String(state.soundOn));
+          if (state.soundOn) audio.confirmChime();
+          saveState();
+        });
+
+        document.getElementById('pet-name-input').addEventListener('change', (e) => {
+          const val = e.target.value.trim();
+          if (val) {
+            state.petName = val;
+            saveState(false);
+          } else {
+            e.target.value = state.petName;
+          }
+        });
+
+        // Physical Sugar Cube PHS hardware buttons (0ms pointerdown for iOS touch + click fallback for keyboard)
+        const bindFastButton = (el, handler) => {
+          let touchHandledAt = 0;
+          el.addEventListener('pointerdown', (ev) => {
+            if (ev.pointerType === 'touch' || ev.pointerType === 'pen') {
+              ev.preventDefault();
+              touchHandledAt = Date.now();
+              handler();
+            }
+          });
+          el.addEventListener('click', () => {
+            if (Date.now() - touchHandledAt < 450) return;
+            handler();
+          });
+        };
+
+        const hwMap = [
+          ['hw-btn-l', 'l'],
+          ['hw-btn-r', 'r'],
+          ['hw-btn-power', 'power'],
+          ['hw-btn-play', 'play'],
+          ['hw-btn-stop', 'stop'],
+          ['hw-btn-select', 'select'],
+          ['hw-btn-start', 'start'],
+          ['hw-btn-a', 'a'],
+          ['hw-btn-b', 'b'],
+          ['hw-btn-x', 'x'],
+          ['hw-btn-y', 'y']
+        ];
+        hwMap.forEach(([id, code]) => {
+          bindFastButton(document.getElementById(id), () => pressHardwareInput(code));
+        });
+
+        document.querySelectorAll('.dpad-hit').forEach((btn) => {
+          bindFastButton(btn, () => pressHardwareInput(btn.dataset.dir));
+        });
+
+        // Direct interactive click on LCD screen (bottom app tabs + center action)
+        canvas.addEventListener('click', (ev) => {
+          const rect = canvas.getBoundingClientRect();
+          const lx = ((ev.clientX - rect.left) / rect.width) * 240;
+          const ly = ((ev.clientY - rect.top) / rect.height) * 192;
+          if (!state.poweredOn) {
+            pressHardwareInput('power');
+            return;
+          }
+          if (ly >= 172) {
+            const tabIdx = clamp(Math.floor(lx / 40), 0, 5);
+            state.activeApp = tabIdx;
+            state.cursorIndex = 0;
+            audio.keyClick(820);
+          } else if (state.activeApp === 1 && ly >= 44 && ly <= 136) {
+            const plotIdx = clamp(Math.floor((lx - 12) / 72), 0, 2);
+            state.cursorIndex = plotIdx;
+            interactPlot(plotIdx);
+          } else {
+            pressHardwareInput('a');
+          }
+        });
+
+        // Capture-phase keyboard shortcuts (returns early when typing in inputs/selects)
+        window.addEventListener('keydown', (ev) => {
+          const tag = (ev.target && ev.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (ev.target && ev.target.isContentEditable)) {
+            if (ev.key === 'Escape') ev.target.blur();
+            return;
+          }
+          const k = ev.key.toLowerCase();
+          const map = {
+            arrowup: 'up', w: 'up',
+            arrowdown: 'down', s: 'down',
+            arrowleft: 'left', a: 'left',
+            arrowright: 'right', d: 'right',
+            j: 'a', enter: 'a',
+            k: 'b', backspace: 'b',
+            u: 'x',
+            i: 'y',
+            ' ': 'play',
+            escape: 'stop',
+            q: 'l',
+            e: 'r'
+          };
+          if (map[k]) {
+            ev.preventDefault();
+            pressHardwareInput(map[k]);
+          }
+        }, true);
+
+        // WAI-ARIA Studio Tabs
+        const tabs = Array.from(document.querySelectorAll('.studio-tab'));
+        const activateTab = (tabEl) => {
+          tabs.forEach((t) => {
+            const sel = t === tabEl;
+            t.setAttribute('aria-selected', String(sel));
+            const panel = document.getElementById(t.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !sel;
+          });
+        };
+        tabs.forEach((t, idx) => {
+          t.addEventListener('click', () => activateTab(t));
+          t.addEventListener('keydown', (ev) => {
+            if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+              ev.preventDefault();
+              const next = tabs[(idx + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+              next.focus();
+              activateTab(next);
+            }
+          });
+        });
+
+        // Right Studio Quick Dock actions
+        document.getElementById('act-feed').addEventListener('click', actionFeed);
+        document.getElementById('act-wash').addEventListener('click', actionDewBath);
+        document.getElementById('act-music').addEventListener('click', actionMusicResonance);
+        document.getElementById('act-compost').addEventListener('click', actionQuickEcoCycle);
+        document.getElementById('act-minigame').addEventListener('click', startMiniGame);
+        document.getElementById('act-legacy').addEventListener('click', triggerGenerationalLegacy);
+        document.getElementById('trigger-sms-btn').addEventListener('click', spawnRandomQuestSms);
+
+        // Balance Engine controls
+        document.getElementById('param-decay').addEventListener('input', (e) => {
+          state.decayMult = Number(e.target.value);
+          document.getElementById('param-decay-val').textContent = `${state.decayMult.toFixed(1)}×`;
+        });
+        document.getElementById('param-eco-yield').addEventListener('input', (e) => {
+          state.yieldMult = Number(e.target.value);
+          document.getElementById('param-eco-yield-val').textContent = `${state.yieldMult.toFixed(1)}×`;
+          renderTelemetry();
+        });
+        document.getElementById('weather-override-select').addEventListener('change', (e) => {
+          state.weatherOverride = e.target.value;
+          if (state.weatherOverride !== 'auto') state.weather = state.weatherOverride;
+          renderTelemetry();
+        });
+        document.getElementById('lcd-mode-select').addEventListener('change', (e) => {
+          state.lcdMode = e.target.value;
+        });
+        document.getElementById('toggle-auto-steward').addEventListener('change', (e) => {
+          state.autoSteward = e.target.checked;
+          renderTelemetry();
+        });
+        document.getElementById('toggle-scanlines').addEventListener('change', (e) => {
+          state.scanlines = e.target.checked;
+          document.getElementById('lcd-scanlines').classList.toggle('is-hidden', !state.scanlines);
+        });
+
+        // Pixel Studio controls
+        document.getElementById('pixel-target-select').addEventListener('change', (e) => {
+          state.pixelMode = e.target.value;
+          saveState();
+        });
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.preset;
+            state.customPixels = key === 'clear' ? Array(144).fill('') : PRESET_GRIDS[key].slice();
+            if (state.pixelMode === 'off' && key !== 'clear') {
+              state.pixelMode = 'hat';
+              document.getElementById('pixel-target-select').value = 'hat';
+            }
+            renderPixelEditor();
+            saveState();
+            audio.keyClick(880);
+          });
+        });
+
+        // Cartridge Save / Export / Import / PNG Snapshot
+        document.getElementById('export-png-btn').addEventListener('click', () => {
+          const out = document.createElement('canvas');
+          out.width = 480;
+          out.height = 424;
+          const octx = out.getContext('2d');
+          octx.imageSmoothingEnabled = false;
+          octx.fillStyle = '#181c22';
+          octx.fillRect(0, 0, 480, 424);
+          octx.drawImage(canvas, 0, 0, 480, 384);
+          octx.fillStyle = '#edf1f5';
+          octx.font = 'bold 14px sans-serif';
+          octx.fillText(`方糖小灵通 · ${state.petName} (G${state.generation}) · 生态平衡 ${computeEcoHarmony()}%`, 16, 409);
+          const link = document.createElement('a');
+          link.download = `sugar-phs-${state.petName}-G${state.generation}.png`;
+          link.href = out.toDataURL('image/png');
+          link.click();
+          audio.confirmChime();
+          showToast('已导出小灵通液晶纪念照 (.png)');
+        });
+
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+          saveState();
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = `sugar-phs-cartridge-G${state.generation}.json`;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('已导出游戏卡带存档 (.json)');
+        });
+
+        const fileInput = document.getElementById('import-file-input');
+        document.getElementById('import-json-btn').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(String(reader.result));
+              if (!imported || typeof imported !== 'object' || !imported.petName) {
+                throw new Error('Invalid cartridge');
+              }
+              state = Object.assign(createInitialState(), imported);
+              applyThemeAndSettingsToDom();
+              renderPixelEditor();
+              renderAllPanels();
+              saveState();
+              audio.evolveFanfare();
+              showToast(`成功载入卡带：${state.petName}（第 ${state.generation} 世代）`);
+            } catch (_err) {
+              audio.cancelBeep();
+              showToast('卡带文件格式无效，请检查 JSON 存档');
+            }
+          };
+          reader.readAsText(file);
+          fileInput.value = '';
+        });
+
+        const resetBtn = document.getElementById('reset-save-btn');
+        resetBtn.addEventListener('click', () => {
+          if (!runtime.resetConfirmArmed) {
+            runtime.resetConfirmArmed = true;
+            resetBtn.textContent = '再次点击确认重置（当前进度将清空）';
+            setTimeout(() => {
+              runtime.resetConfirmArmed = false;
+              resetBtn.textContent = '初始化全新第 1 世代存档';
+            }, 4000);
+            return;
+          }
+          runtime.resetConfirmArmed = false;
+          resetBtn.textContent = '初始化全新第 1 世代存档';
+          state = createInitialState();
+          applyThemeAndSettingsToDom();
+          renderPixelEditor();
+          renderAllPanels();
+          saveState();
+          showToast('已初始化全新第 1 世代生态舱');
+        });
+
+        // iOS Mobile Bottom Dock View Switcher
+        const dockBtns = Array.from(document.querySelectorAll('.ios-dock-btn'));
+        dockBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const view = btn.dataset.mview || 'console';
+            document.body.dataset.mobileView = view;
+            dockBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+            if (view === 'ops') {
+              const opsTab = document.getElementById('tab-btn-ops');
+              if (opsTab) opsTab.click();
+            } else if (view === 'studio') {
+              const curOps = document.getElementById('tab-btn-ops');
+              if (curOps && curOps.getAttribute('aria-selected') === 'true') {
+                const engTab = document.getElementById('tab-btn-engine');
+                if (engTab) engTab.click();
+              }
+            }
+            audio.keyClick(760);
+          });
+        });
+
+        // iOS Home Screen Install Guide Dialog & Standalone Auto-Detection
+        const installBtn = document.getElementById('ios-install-guide-btn');
+        const guideDialog = document.getElementById('ios-guide-dialog');
+        const closeGuideBtn = document.getElementById('close-ios-guide-btn');
+        const isStandalone = Boolean(
+          window.navigator.standalone ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          (window.webkit && window.webkit.messageHandlers)
+        );
+        if (isStandalone && installBtn) {
+          installBtn.hidden = true;
+        }
+        if (installBtn && guideDialog) {
+          installBtn.addEventListener('click', () => {
+            if (typeof guideDialog.showModal === 'function') guideDialog.showModal();
+          });
+        }
+        if (closeGuideBtn && guideDialog) {
+          closeGuideBtn.addEventListener('click', () => guideDialog.close());
+        }
+
+        // iOS WebKit Audio Unlock + Reliable Background / App-Switcher Persistence
+        window.addEventListener('touchstart', () => { audio.ensure(); }, { once: true, passive: true });
+        window.addEventListener('pagehide', () => { saveState(true); });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') saveState(true);
+        });
+      }
+
+      /* =====================================================================
+         13. MAIN LOOP (PAUSES WHEN DOCUMENT HIDDEN FOR CPU SUSTAINABILITY)
+         ===================================================================== */
+      let lastFrameTime = performance.now();
+      let uiRefreshAcc = 0;
+      let autoSaveAcc = 0;
+
+      function frameLoop(now) {
+        const rawDt = Math.min(0.25, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        if (!document.hidden) {
+          stepSimulation(rawDt);
+          renderLcdScreen(now);
+
+          uiRefreshAcc += rawDt;
+          if (uiRefreshAcc >= 0.5) {
+            uiRefreshAcc = 0;
+            renderTelemetry();
+          }
+
+          autoSaveAcc += rawDt;
+          if (autoSaveAcc >= 5.0) {
+            autoSaveAcc = 0;
+            saveState(true);
+          }
+        }
+
+        requestAnimationFrame(frameLoop);
+      }
+
+      // Bootstrap Workbench & Offline iOS Service Worker
+      loadState();
+      applyThemeAndSettingsToDom();
+      bindEvents();
+      renderPixelEditor();
+      renderAllPanels();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
+</body>
+</html>
